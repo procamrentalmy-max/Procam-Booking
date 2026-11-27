@@ -66,7 +66,7 @@ export async function createDroneCheckout(bookingId: string): Promise<{ clientSe
  * network's is (that flow's deposit intentionally waits for physical pickup
  * — this one has no separate self-check pickup step to wait for).
  */
-export async function placeDroneDepositHold(bookingId: string, knownPaymentMethodId?: string): Promise<void> {
+export async function placeDroneDepositHold(bookingId: string, knownPaymentMethodId?: string, feePaidOffline = false): Promise<void> {
   const supabase = createServiceRoleClient();
   const stripe = getStripe();
 
@@ -88,7 +88,9 @@ export async function placeDroneDepositHold(bookingId: string, knownPaymentMetho
     capture_method: "manual",
     off_session: true,
     confirm: true,
-    metadata: { droneBookingId: bookingId, kind: "DRONE_DEPOSIT" },
+    // A hold for a rental paid in cash or by QR is marked, so the card flow (finishCardBooking, run by Stripe's message that the hold is
+    // in place) never takes it for a card payment and charges the rental fee as well. Stripe's message can arrive before paid_by is saved.
+    metadata: { droneBookingId: bookingId, kind: "DRONE_DEPOSIT", ...(feePaidOffline ? { feePaidOffline: "1" } : {}) },
   });
 
   await supabase.from("dr_deposit_authorizations").insert({
@@ -173,7 +175,7 @@ export async function finishCashCardSetup(bookingId: string, setupIntentId: stri
   if (booking.status !== "PENDING_PAYMENT") return;
 
   await supabase.from("dr_bookings").update({ stripe_payment_method_id: paymentMethodId }).eq("id", bookingId);
-  await placeDroneDepositHold(bookingId, paymentMethodId);
+  await placeDroneDepositHold(bookingId, paymentMethodId, true);
   await supabase.from("dr_bookings").update({ paid_by: method }).eq("id", bookingId).eq("status", "PENDING_PAYMENT");
 }
 
@@ -270,10 +272,12 @@ async function finishCardBookingLocked(bookingId: string, depositIntentId: strin
   if (booking.status === "CONFIRMED" || booking.status === "ACTIVE" || booking.status === "COMPLETED") return "CONFIRMED";
   if (booking.status !== "PENDING_PAYMENT") return "SLOT_TAKEN";
   // A rental set to be paid in cash has its own card step; a card payment opened alongside it must not confirm it a second time.
-  if (booking.paid_by === "CASH") return "WAITING";
+  if (booking.paid_by === "CASH" || booking.paid_by === "QR") return "WAITING";
 
   const intent = await stripe.paymentIntents.retrieve(depositIntentId);
   if (intent.metadata?.kind !== "DRONE_DEPOSIT" || intent.metadata?.droneBookingId !== bookingId) return "WAITING";
+  // The hold of a cash or QR rental (see placeDroneDepositHold): the shop collects the fee, the card is never charged for it.
+  if (intent.metadata?.feePaidOffline === "1") return "WAITING";
   if (intent.status !== "requires_capture") return intent.status === "canceled" ? "DECLINED" : "WAITING";
   if (intent.amount !== toCents(booking.deposit_myr)) return "WAITING";
   const paymentMethodId = typeof intent.payment_method === "string" ? intent.payment_method : (intent.payment_method?.id ?? null);
