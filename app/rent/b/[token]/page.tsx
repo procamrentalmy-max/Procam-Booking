@@ -14,6 +14,9 @@ import { getLocale } from "@/lib/i18n/getLocale";
 import { DepositConfirm } from "@/components/droneRental/DepositConfirm";
 import { DepositHoldNote } from "@/components/droneRental/DepositHoldNote";
 import { finishCardBooking, finishDepositConfirmation, needsDepositConfirmation } from "@/lib/droneRental/payment";
+import { createQrPayment } from "@/lib/droneRental/qrPayments";
+import { getPayQrUrl } from "@/lib/branding";
+import { SaveQrButton } from "@/components/droneRental/SaveQrButton";
 
 // The QR stops being offered the moment the merchant accepts it — never cache this page.
 export const dynamic = "force-dynamic";
@@ -28,7 +31,7 @@ export default async function DroneBookingDashboardPage({ params, searchParams }
   const selectBooking = () =>
     supabase
       .from("dr_bookings")
-      .select("id,human_id,status,source,start_time,end_time,shop_id,drone_id,rental_fee_myr,deposit_myr,checked_in_at,batteries_count,drone_model,controller_kind")
+      .select("id,human_id,status,source,paid_by,start_time,end_time,shop_id,drone_id,rental_fee_myr,deposit_myr,checked_in_at,batteries_count,drone_model,controller_kind")
       .eq("secure_token", token)
       .maybeSingle();
   let { data: booking } = await selectBooking();
@@ -55,7 +58,19 @@ export default async function DroneBookingDashboardPage({ params, searchParams }
   if (returnedIntent) await finishDepositConfirmation(booking.id, returnedIntent).catch((err) => console.error("[drone deposit] could not record the confirmed hold", err));
   const depositNeeded = await needsDepositConfirmation(booking.id);
   // The only way an online booking ends up cancelled is that someone else paid for the last drone first.
-  if (booking.status === "CANCELLED") return <SlotTakenDialog shopId={booking.shop_id} walkIn={booking.source === "MERCHANT_INSTANT"} locale={locale} />;
+  if (booking.status === "CANCELLED") {
+    // The shop did not receive the QR payment: say so, not that the drone was taken.
+    const { count: refused } = await supabase.from("dr_qr_payments").select("id", { count: "exact", head: true }).eq("booking_id", booking.id).eq("kind", "RENTAL_FEE").eq("status", "CANCELLED");
+    if ((refused ?? 0) > 0) {
+      return (
+        <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-3 px-6 py-8 text-center">
+          <h1 className="text-2xl font-semibold text-black dark:text-zinc-50">{t.pay.qrNotReceived}</h1>
+          <p className="text-sm text-zinc-500">{t.pay.qrNotReceivedSub}</p>
+        </div>
+      );
+    }
+    return <SlotTakenDialog shopId={booking.shop_id} walkIn={booking.source === "MERCHANT_INSTANT"} locale={locale} />;
+  }
 
   const [{ data: shop }, { data: drone }] = await Promise.all([
     supabase.from("dr_shops").select("name,address,google_maps_url").eq("id", booking.shop_id).single(),
@@ -69,6 +84,13 @@ export default async function DroneBookingDashboardPage({ params, searchParams }
   const walkInNotStarted = booking.source === "MERCHANT_INSTANT" && (booking.status === "PENDING_PAYMENT" || booking.status === "CONFIRMED");
   const lengthLabel = durationLabel(new Date(booking.end_time).getTime() - new Date(booking.start_time).getTime(), locale);
   const qrDataUrl = showQr ? await generateQrDataUrl(`${await requestOrigin()}/merchant/scan/${token}`) : null;
+  // An online booking whose rental fee is paid by QR: the drone is reserved, and the fee is paid before or at pickup; the shop confirms it before the handover.
+  let feeQr: { status: string } | null = null;
+  let feeQrUrl: string | null = null;
+  if (booking.source === "ONLINE" && booking.paid_by === "QR" && booking.status === "CONFIRMED") {
+    feeQr = await createQrPayment({ shopId: booking.shop_id, bookingId: booking.id, kind: "RENTAL_FEE", amountMyr: Number(booking.rental_fee_myr) }).catch(() => null);
+    if (feeQr?.status === "PENDING") feeQrUrl = await getPayQrUrl();
+  }
 
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col gap-6 px-6 py-10">
@@ -117,6 +139,19 @@ export default async function DroneBookingDashboardPage({ params, searchParams }
       )}
 
       {depositNeeded && <DepositConfirm locale={locale} token={token} depositLabel={formatMyr(booking.deposit_myr)} returnUrl={`${process.env.NEXT_PUBLIC_APP_URL}/rent/b/${token}`} />}
+
+      {feeQrUrl && (
+        <div className="space-y-3">
+          <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-center dark:border-amber-800 dark:bg-amber-950">
+            <p className="text-base font-semibold text-amber-900 dark:text-amber-200">{t.booking.qrFeeTitle(formatMyr(booking.rental_fee_myr))}</p>
+            <p className="mt-1 text-sm text-amber-800 dark:text-amber-300">{t.booking.qrFeeSub}</p>
+          </div>
+          {/* The whole picture, as uploaded: full width, its own height, never cropped. */}
+          {/* eslint-disable-next-line @next/next/no-img-element -- external Supabase Storage URL, not a local optimizable asset */}
+          <img src={feeQrUrl} alt={t.pay.qrAlt} className="mx-auto h-auto w-full rounded-2xl border border-zinc-200 bg-white object-contain dark:border-zinc-800" />
+          <SaveQrButton locale={locale} />
+        </div>
+      )}
 
       {showQr && qrDataUrl && (
         <div className="rounded-2xl border border-zinc-200 p-5 text-center dark:border-zinc-800">

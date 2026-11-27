@@ -7,6 +7,7 @@ import { PENDING_PAYMENT_TIMEOUT_MINUTES } from "@/lib/state-machine/booking";
 import { logAudit } from "@/lib/audit";
 import { expireStalePendingDroneBookings } from "@/lib/droneRental/expire";
 import { closeUncollectedDroneBookings } from "@/lib/droneRental/noShow";
+import { endExpiredTestingModes } from "@/lib/droneRental/testingMode";
 import { sendDueWhatsAppMessages } from "@/lib/whatsapp/notify";
 
 /**
@@ -134,6 +135,16 @@ export async function GET(req: Request) {
     result.errors.push(`close uncollected drone bookings: ${(err as Error).message}`);
   }
 
+  // Testing mode left on, or a request nobody answered: ended, and the practice bookings deleted.
+  let testingEnded = 0;
+  try {
+    const r = await endExpiredTestingModes();
+    testingEnded = r.ended;
+    result.errors.push(...r.errors);
+  } catch (err) {
+    result.errors.push(`testing mode: ${(err as Error).message}`);
+  }
+
   // WhatsApp reminders (pickup, return, late, deposit nudge): only for customers who asked for them, and only when WhatsApp is connected.
   let whatsappChecked = 0;
   try {
@@ -142,5 +153,5 @@ export async function GET(req: Request) {
     result.errors.push(`whatsapp: ${(err as Error).message}`);
   }
 
-  return NextResponse.json({ ...result, expiredDroneBookings, uncollectedDroneBookings: uncollected, whatsappChecked });
+  return NextResponse.json({ ...result, expiredDroneBookings, uncollectedDroneBookings: uncollected, testingModesEnded: testingEnded, whatsappChecked });
 }

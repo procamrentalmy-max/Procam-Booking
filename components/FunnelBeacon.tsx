@@ -35,6 +35,8 @@ function sessionId(): string | null {
 /** Counts that this device reached a step of the booking flow (see lib/droneFunnel.ts). Never breaks the page it is called from. */
 export function trackStep(step: DroneFunnelStep, shopId?: string): void {
   try {
+    // Shown inside the admin's testing screen (a frame): a practice, not a customer, so it is not counted.
+    if (window.top !== window.self) return;
     const id = sessionId();
     if (id) void logDroneFunnelAction({ sessionId: id, step, shopId }).catch(() => {});
   } catch {

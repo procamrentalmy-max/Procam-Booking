@@ -157,6 +157,11 @@ export default async function MerchantHomePage() {
     .sort((a, b) => new Date(a.start_time).getTime() - new Date(b.start_time).getTime());
   const pickupsToday = pickups.filter((b) => pickupDay(new Date(b.start_time), now) === "today").length;
   const pickupsTomorrow = pickups.length - pickupsToday;
+  // Online bookings whose customer pays the rental fee by QR and the shop has not confirmed it yet (checked when they come to collect).
+  const { data: feeQrRows } = pickups.length
+    ? await createServiceRoleClient().from("dr_qr_payments").select("booking_id").eq("kind", "RENTAL_FEE").eq("status", "PENDING").in("booking_id", pickups.map((b) => b.id))
+    : { data: [] as { booking_id: string }[] };
+  const feeQrPending = new Set((feeQrRows ?? []).map((r) => r.booking_id));
   // Which named batteries each rental is holding right now.
   const batteriesByBooking = new Map<string, string[]>();
   for (const bat of heldBatteries ?? []) {
@@ -301,6 +306,11 @@ export default async function MerchantHomePage() {
                   {now.getTime() > start.getTime() + PICKUP_GRACE_MINUTES * 60_000 && (
                     <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
                       Rental already started. They only get the time left: return by <span className="font-semibold">{formatClock(new Date(b.end_time))}</span>.
+                    </p>
+                  )}
+                  {feeQrPending.has(b.id) && (
+                    <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+                      Pays the rental fee by QR: check their paid screen and confirm it before the handover.
                     </p>
                   )}
                   <Link

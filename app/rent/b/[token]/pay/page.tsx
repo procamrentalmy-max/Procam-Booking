@@ -22,7 +22,7 @@ import { SaveQrButton } from "@/components/droneRental/SaveQrButton";
 import { DepositHoldNote } from "@/components/droneRental/DepositHoldNote";
 import { FlightTips } from "@/components/droneRental/FlightTips";
 import { getFlightTipUrls } from "@/lib/branding";
-import { createQrPayment } from "@/lib/droneRental/qrPayments";
+import { createQrPayment, reserveOnlineQrBookingAndOpenFee } from "@/lib/droneRental/qrPayments";
 
 /** Only ever a same-origin relative path (e.g. /merchant/pickup/<id> for a walk-in) — never an absolute/protocol-relative URL, so this can't be turned into an open redirect via the `next` query param. */
 function safeNextPath(next: string | undefined): string | null {
@@ -53,7 +53,7 @@ export default async function DroneBookingPayPage({
     .maybeSingle();
   if (!booking) notFound();
   // The last drone for this time was taken by someone who paid first: say so (their details are still on the booking page they came from).
-  if (booking.status === "CANCELLED" && booking.source === "MERCHANT_INSTANT") {
+  if (booking.status === "CANCELLED") {
     const { count: refused } = await supabase.from("dr_qr_payments").select("id", { count: "exact", head: true }).eq("booking_id", booking.id).eq("status", "CANCELLED");
     if ((refused ?? 0) > 0) {
       return (
@@ -65,6 +65,12 @@ export default async function DroneBookingPayPage({
     }
   }
   if (booking.status === "CANCELLED") return <SlotTakenDialog shopId={booking.shop_id} walkIn={booking.source === "MERCHANT_INSTANT"} locale={locale} />;
+  // An online booking paid by QR, back from saving the card: the deposit hold reserves the drone now, and the rental fee is paid by QR before or at pickup
+  // (the shop confirms it before the handover). If someone else took the last drone first, it is closed and the hold released.
+  if (booking.source === "ONLINE" && booking.status === "PENDING_PAYMENT" && booking.paid_by === "QR") {
+    if (!(await reserveOnlineQrBookingAndOpenFee(booking))) return <SlotTakenDialog shopId={booking.shop_id} locale={locale} />;
+    redirect(nextPath ?? `/rent/b/${token}`);
+  }
   if (booking.status !== "PENDING_PAYMENT") redirect(nextPath ?? `/rent/b/${token}`);
   if (booking.source === "ONLINE" && !(await isSlotStillFree(booking.id))) {
     await cancelLostBooking(booking.id);
@@ -72,11 +78,12 @@ export default async function DroneBookingPayPage({
   }
   const { data: shop } = await supabase.from("dr_shops").select("name").eq("id", booking.shop_id).single();
 
-  // Cash is for walk-ins, who are at the shop. Online bookings are paid up front by card.
+  // Cash is for walk-ins, who are at the shop. Online bookings are paid by card up front, or by QR.
   const canPayCash = booking.source === "MERCHANT_INSTANT";
-  // Paying by QR is for walk-ins too, and only once the admin has uploaded the QR picture.
-  const payQrUrl = canPayCash ? await getPayQrUrl() : null;
+  // Paying by QR is for walk-ins and online bookings, and only once the admin has uploaded the QR picture.
+  const payQrUrl = await getPayQrUrl();
   const canPayQr = !!payQrUrl;
+  const canPayOffline = canPayCash || canPayQr;
   const nextQuery = nextPath ? `next=${encodeURIComponent(nextPath)}` : "";
   const payPath = `/rent/b/${token}/pay`;
   const withQuery = (extra: string) => {
@@ -87,12 +94,13 @@ export default async function DroneBookingPayPage({
 
   // Back from the card form of a cash rental: keep the card and put the deposit hold on it, then show the waiting screen.
   let cashSetupError: string | null = null;
-  if (canPayCash && setupIntentId && booking.paid_by === "CARD") {
+  if (canPayOffline && setupIntentId && booking.paid_by === "CARD") {
     try {
-      const chosen = canPayQr && method === "qr" ? "QR" : "CASH";
+      const chosen = canPayQr && method === "qr" ? "QR" : canPayCash ? "CASH" : null;
+      if (!chosen) throw new Error("No way of paying chosen.");
       await finishCashCardSetup(booking.id, setupIntentId, chosen);
-      // The merchant is told a QR payment is on its way; it stays on their dashboard until they have confirmed it.
-      if (chosen === "QR") await createQrPayment({ shopId: booking.shop_id, bookingId: booking.id, kind: "RENTAL_FEE", amountMyr: Number(booking.rental_fee_myr) });
+      // A walk-in: the merchant is told a QR payment is on its way; it stays on their dashboard until they have confirmed it. (An online booking's QR payment is opened once its drone is reserved, above.)
+      if (chosen === "QR" && booking.source === "MERCHANT_INSTANT") await createQrPayment({ shopId: booking.shop_id, bookingId: booking.id, kind: "RENTAL_FEE", amountMyr: Number(booking.rental_fee_myr) });
     } catch (err) {
       console.error("[drone cash] card setup failed", err);
       cashSetupError = t.pay.cashSetupError;
@@ -116,7 +124,7 @@ export default async function DroneBookingPayPage({
   let clientSecret: string | null = null;
   if (!savedOffline) {
     try {
-      ({ clientSecret } = payingOffline ? await startCashCardSetup(booking.id) : await createDroneCheckout(booking.id));
+      ({ clientSecret } = payingOffline ? await startCashCardSetup(booking.id, payingQr ? "QR" : "CASH") : await createDroneCheckout(booking.id));
     } catch {
       clientSecret = null;
     }
@@ -195,20 +203,22 @@ export default async function DroneBookingPayPage({
         </div>
       ) : (
         <>
-          {canPayCash && (
-            <div className={`grid gap-2 text-center text-sm font-semibold ${canPayQr ? "grid-cols-3" : "grid-cols-2"}`}>
+          {canPayOffline && (
+            <div className={`grid gap-2 text-center text-sm font-semibold ${canPayCash && canPayQr ? "grid-cols-3" : "grid-cols-2"}`}>
               <PendingLink
                 href={withQuery("")}
                 className={`rounded-full border py-2.5 ${!payingOffline ? "border-black bg-black text-white dark:border-white dark:bg-white dark:text-black" : pressableClass}`}
               >
                 {t.pay.payCard}
               </PendingLink>
-              <PendingLink
-                href={withQuery("method=cash")}
-                className={`rounded-full border py-2.5 ${payingCash ? "border-black bg-black text-white dark:border-white dark:bg-white dark:text-black" : pressableClass}`}
-              >
-                {t.pay.payCash}
-              </PendingLink>
+              {canPayCash && (
+                <PendingLink
+                  href={withQuery("method=cash")}
+                  className={`rounded-full border py-2.5 ${payingCash ? "border-black bg-black text-white dark:border-white dark:bg-white dark:text-black" : pressableClass}`}
+                >
+                  {t.pay.payCash}
+                </PendingLink>
+              )}
               {canPayQr && (
                 <PendingLink
                   href={withQuery("method=qr")}
@@ -224,7 +234,7 @@ export default async function DroneBookingPayPage({
               {t.pay.cashNote(formatMyr(booking.rental_fee_myr))}
             </p>
           )}
-          {payingQr && <p className="text-sm text-zinc-500">{t.pay.qrNote(formatMyr(booking.rental_fee_myr))}</p>}
+          {payingQr && <p className="text-sm text-zinc-500">{booking.source === "ONLINE" ? t.pay.qrNoteOnline(formatMyr(booking.rental_fee_myr)) : t.pay.qrNote(formatMyr(booking.rental_fee_myr))}</p>}
           {cashSetupError && <p className="rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200">{cashSetupError}</p>}
 
           {clientSecret ? (
@@ -270,7 +280,7 @@ export default async function DroneBookingPayPage({
               </button>
             </form>
           )}
-          {canPayQr && (
+          {canPayCash && canPayQr && (
             <form action={devBypassCashChoiceAction}>
               <input type="hidden" name="token" value={token} />
               <input type="hidden" name="next" value={nextPath ?? ""} />

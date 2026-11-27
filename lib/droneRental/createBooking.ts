@@ -87,13 +87,15 @@ export async function createPendingDroneBooking(params: {
   controller?: ControllerKind;
   /** The customer passed the ID check, so only 40% of the deposit is held. */
   idChecked?: boolean;
+  /** Testing mode only: a practice booking at a location that is not open to customers yet. */
+  allowInactiveShop?: boolean;
 }): Promise<DrBookingRow> {
   const supabase = createServiceRoleClient();
   const model = params.model ?? DEFAULT_DRONE_MODEL;
   const controller = effectiveController(model, params.controller ?? DEFAULT_CONTROLLER);
 
   const { data: shop } = await supabase.from("dr_shops").select("id,active").eq("id", params.shopId).single();
-  if (!shop || !shop.active) throw new Error("This shop is not currently active.");
+  if (!shop || (!shop.active && !params.allowInactiveShop)) throw new Error("This shop is not currently active.");
   if (params.durationMinutes <= 0) throw new InvalidDroneBookingRequestError(`durationMinutes must be positive, got ${params.durationMinutes}`);
 
   const startTime = alignToNextInterval(params.startTime);

@@ -11,6 +11,7 @@ import { dronePhotoSteps } from "@/lib/droneRental/photoSteps";
 import { isDailyBooking, modelProfile, storedController } from "@/lib/droneRental/pricingRules";
 import { checklistForRental } from "@/lib/droneRental/checklist";
 import { needsDepositConfirmation } from "@/lib/droneRental/payment";
+import { pendingRentalFeeQr } from "@/lib/droneRental/qrPayments";
 import { notifyBooking } from "@/lib/whatsapp/notify";
 
 export type PickupResult = {
@@ -39,6 +40,7 @@ export async function submitPickupAction(formData: FormData): Promise<PickupResu
   const { data: booking } = await supabase.from("dr_bookings").select("id,status,drone_id,source,start_time,end_time,batteries_count,drone_model,controller_kind").eq("id", bookingId).single();
   if (!booking) throw new Error("Booking not found.");
   if (booking.status !== "CONFIRMED") throw new Error("This booking isn't ready for pickup.");
+  if (await pendingRentalFeeQr(bookingId)) throw new Error("The customer pays the rental fee by QR. Check their paid screen and confirm the QR payment first.");
   if (await needsDepositConfirmation(bookingId)) throw new Error("The customer's deposit hold isn't on yet. Ask them to confirm the deposit on their booking page first.");
 
   // Every guided photo is required — checked before anything is saved, so a missing one stops the handover cleanly.

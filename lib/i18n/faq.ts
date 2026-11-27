@@ -64,9 +64,13 @@ export const faqEn: FaqPage = {
           q: "How long do I have to pay?",
           blocks: [
             {
-              p: "{payMinutes} minutes. A drone is only held for you once your payment has gone through. If two people pay for the same last drone, the first payment wins and the other person is refunded in full automatically, then asked to pick another time.",
+              p: "{payMinutes} minutes. A drone is only held for you once your payment has gone through (when you pay by QR, once your card is saved for the deposit). If two people pay for the same last drone, the first payment wins and the other person is refunded in full automatically, then asked to pick another time.",
             },
           ],
+        },
+        {
+          q: "Can I pay by QR?",
+          blocks: [{ p: "Yes, when the shop's QR is set up. On the payment page choose Pay by QR and enter your card: it is only held for the deposit, nothing is charged to it, and your drone is reserved. Then scan the shop's QR in your banking app, now or before you collect. Tap Save QR photo to save the QR to your phone, then pick it from your gallery in your banking app. When you collect, show the paid screen from your banking app to the staff: they confirm it before they hand over the drone." }],
         },
         {
           q: "Can I walk in without booking?",
@@ -281,9 +285,13 @@ export const faqMs: FaqPage = {
           q: "Berapa lama masa yang saya ada untuk membayar?",
           blocks: [
             {
-              p: "{payMinutes} minit. Dron hanya ditahan untuk anda selepas bayaran anda berjaya. Jika dua orang membayar untuk dron terakhir yang sama, bayaran pertama menang, dan seorang lagi dipulangkan wang sepenuhnya secara automatik, kemudian diminta memilih masa lain.",
+              p: "{payMinutes} minit. Dron hanya ditahan untuk anda selepas bayaran anda berjaya (jika anda membayar dengan QR, selepas kad anda disimpan untuk deposit). Jika dua orang membayar untuk dron terakhir yang sama, bayaran pertama menang, dan seorang lagi dipulangkan wang sepenuhnya secara automatik, kemudian diminta memilih masa lain.",
             },
           ],
+        },
+        {
+          q: "Boleh saya bayar dengan QR?",
+          blocks: [{ p: "Boleh, apabila QR kedai telah disediakan. Pada halaman pembayaran pilih Bayar dengan QR dan masukkan kad anda: ia hanya ditahan untuk deposit, tiada caj dikenakan padanya, dan dron anda ditempah. Kemudian imbas QR kedai dalam aplikasi perbankan anda, sekarang atau sebelum anda mengambilnya. Tekan Simpan gambar QR untuk menyimpan QR ke telefon anda, kemudian pilihnya daripada galeri dalam aplikasi perbankan. Semasa mengambil dron, tunjukkan skrin bayaran berjaya daripada aplikasi perbankan anda kepada kakitangan: mereka mengesahkannya sebelum menyerahkan dron." }],
         },
         {
           q: "Bolehkah saya datang terus tanpa menempah?",
@@ -498,9 +506,13 @@ export const faqZh: FaqPage = {
           q: "我有多长时间付款？",
           blocks: [
             {
-              p: "{payMinutes} 分钟。只有付款成功后，无人机才会为您保留。如果两个人为同一架最后一台无人机付款，先付款者获得，另一人会自动全额退款，并被请求选择其他时间。",
+              p: "{payMinutes} 分钟。只有付款成功后，无人机才会为您保留（用二维码支付时，则是银行卡保存并冻结押金后）。如果两个人为同一架最后一台无人机付款，先付款者获得，另一人会自动全额退款，并被请求选择其他时间。",
             },
           ],
+        },
+        {
+          q: "可以用二维码付款吗？",
+          blocks: [{ p: "可以，前提是门店的二维码已设置。在付款页选择“扫码支付”并输入您的银行卡：卡只用于冻结押金，不会扣款，您的无人机就会被预留。然后用银行应用扫描门店的二维码，可以现在支付，也可以在取机前支付。点“保存二维码图片”可把二维码存到手机，再从银行应用的相册里选取。取机时请向店员出示银行应用里的付款成功页面：店员确认后才会交付无人机。" }],
         },
         {
           q: "可以不预订直接到店租吗？",

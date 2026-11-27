@@ -22,13 +22,13 @@ export default async function QrPaymentPage({ params }: { params: Promise<{ id: 
   if (!payment || !(await canAccessShop(await getAuthContext(), payment.shop_id))) notFound();
 
   const supabase = createServiceRoleClient();
-  const { data: booking } = await supabase.from("dr_bookings").select("id,human_id,customer_id").eq("id", payment.booking_id).single();
+  const { data: booking } = await supabase.from("dr_bookings").select("id,human_id,customer_id,source").eq("id", payment.booking_id).single();
   const [{ data: customer }, { data: shop }] = await Promise.all([
     booking ? createServiceRoleClient().from("customers").select("name,phone").eq("id", booking.customer_id).single() : Promise.resolve({ data: null }),
     supabase.from("dr_shops").select("name").eq("id", payment.shop_id).single(),
   ]);
   const amount = formatMyr(Number(payment.amount_myr));
-  const what = describeQrPayment({ kind: payment.kind, batteryCount: payment.battery_count });
+  const what = describeQrPayment({ kind: payment.kind, batteryCount: payment.battery_count, online: booking?.source === "ONLINE" });
 
   return (
     <div className="space-y-4 pb-10 pt-4">

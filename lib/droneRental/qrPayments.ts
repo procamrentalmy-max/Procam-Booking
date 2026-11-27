@@ -1,7 +1,7 @@
 import "server-only";
 import { createServiceRoleClient } from "@/lib/supabase/service";
 import type { DrQrPaymentRow } from "@/lib/db/types";
-import { markDroneBookingPaidOffline, releaseDepositHold } from "./payment";
+import { markDroneBookingPaidOffline, releaseDepositHold, reserveOnlineQrBooking } from "./payment";
 import { cancelLostBooking } from "./claimSlot";
 
 /**
@@ -47,11 +47,14 @@ export async function listIncomingQrPayments(shopIds: string[] | null): Promise<
   // A confirmed rental is finished business: only a confirmed swap still waits for the merchant.
   const rows = (data ?? []).filter((r) => r.status === "PENDING" || r.kind === "BATTERY_SWAP_FEE");
   if (rows.length === 0) return [];
-  const { data: bookings } = await supabase.from("dr_bookings").select("id,customer_id").in("id", rows.map((r) => r.booking_id));
+  const { data: bookings } = await supabase.from("dr_bookings").select("id,customer_id,source,status").in("id", rows.map((r) => r.booking_id));
   const customerIds = [...new Set((bookings ?? []).map((b) => b.customer_id))];
   const { data: customers } = customerIds.length ? await supabase.from("customers").select("id,name").in("id", customerIds) : { data: [] as { id: string; name: string }[] };
   const customerByBooking = new Map((bookings ?? []).map((b) => [b.id, (customers ?? []).find((c) => c.id === b.customer_id)?.name ?? "A customer"]));
-  return rows.map((r) => ({
+  // A rental fee is a red alert only while its order waits for payment (a walk-in at the counter). An online booking paid by QR is confirmed already: its fee
+  // is checked when the customer comes to collect (on the pickup page and the pickup card), not as an alert for days.
+  const waitingForPayment = new Set((bookings ?? []).filter((b) => b.status === "PENDING_PAYMENT").map((b) => b.id));
+  return rows.filter((r) => r.kind !== "RENTAL_FEE" || waitingForPayment.has(r.booking_id)).map((r) => ({
     id: r.id,
     kind: r.kind,
     status: r.status as "PENDING" | "CONFIRMED",
@@ -101,6 +104,8 @@ export async function cancelQrPayment(id: string, staffId: string): Promise<DrQr
   if (payment.status !== "PENDING") throw new Error("That QR payment has already been dealt with.");
   if (payment.kind === "RENTAL_FEE") {
     await cancelLostBooking(payment.booking_id);
+    // An online booking paid by QR was already confirmed: it is closed too, so the drone is free again.
+    await supabase.from("dr_bookings").update({ status: "CANCELLED" }).eq("id", payment.booking_id).eq("source", "ONLINE").eq("status", "CONFIRMED");
     await releaseDepositHold(payment.booking_id);
     await supabase.from("dr_walkin_requests").update({ status: "CANCELLED" }).eq("booking_id", payment.booking_id);
   }
@@ -140,4 +145,20 @@ export async function confirmQrRentalForBooking(bookingId: string, staffId: stri
     return;
   }
   await markDroneBookingPaidOffline(bookingId, "QR");
+}
+
+/** The rental fee of this booking still to be confirmed by the shop (the customer pays by QR), if any. */
+export async function pendingRentalFeeQr(bookingId: string): Promise<{ id: string; amountMyr: number } | null> {
+  const { data } = await createServiceRoleClient().from("dr_qr_payments").select("id,amount_myr").eq("booking_id", bookingId).eq("kind", "RENTAL_FEE").eq("status", "PENDING").maybeSingle();
+  return data ? { id: data.id, amountMyr: Number(data.amount_myr) } : null;
+}
+
+/**
+ * An online booking to be paid by QR, once the customer's card is saved and the deposit held: reserves the drone (see reserveOnlineQrBooking) and opens the
+ * QR payment for the shop to confirm at pickup. False when the last drone was taken first (the booking is closed and the hold released).
+ */
+export async function reserveOnlineQrBookingAndOpenFee(b: { id: string; shop_id: string; rental_fee_myr: number | string }): Promise<boolean> {
+  if (!(await reserveOnlineQrBooking(b.id))) return false;
+  await createQrPayment({ shopId: b.shop_id, bookingId: b.id, kind: "RENTAL_FEE", amountMyr: Number(b.rental_fee_myr) });
+  return true;
 }

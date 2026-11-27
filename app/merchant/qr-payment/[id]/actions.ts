@@ -32,7 +32,8 @@ export async function confirmQrPaymentAction(id: string): Promise<{ next: string
   refresh(payment.booking_id);
   if (payment.kind === "BATTERY_SWAP_FEE") return { next: `/merchant/battery-swap/${payment.booking_id}?shop=${payment.shop_id}` };
   const { data: request } = await createServiceRoleClient().from("dr_walkin_requests").select("id").eq("booking_id", payment.booking_id).maybeSingle();
-  return { next: request ? `/merchant/walk-in/${request.id}` : "/merchant" };
+  // An online booking paid by QR: the fee is confirmed, so on to the handover.
+  return { next: request ? `/merchant/walk-in/${request.id}` : `/merchant/pickup/${payment.booking_id}` };
 }
 
 /** The payment did not arrive. A swap goes back to how it was; a walk-in rental is cancelled and its deposit hold released. */

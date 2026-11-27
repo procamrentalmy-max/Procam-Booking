@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PARTNER_SHARE_REFERRED } from "@/lib/droneRental/earnings";
 import { REFERRER_SHARE } from "@/lib/referral";
@@ -8,6 +9,7 @@ import { batteryLabel } from "@/lib/droneRental/format";
 import { checklistForRental } from "@/lib/droneRental/checklist";
 import { checkWind } from "@/lib/droneRental/wind";
 import { needsDepositConfirmation } from "@/lib/droneRental/payment";
+import { pendingRentalFeeQr } from "@/lib/droneRental/qrPayments";
 import { formatWind } from "@/lib/droneRental/windRules";
 import { formatMalaysiaTime } from "@/lib/i18n/locale";
 import { PickupForm } from "./PickupForm";
@@ -41,6 +43,8 @@ export default async function MerchantPickupPage({ params }: { params: Promise<{
   const holdOnFile = hold?.status === "AUTHORIZED";
   // A card booking whose deposit hold didn't go on: the customer has to confirm it on their phone before the drone goes out.
   const holdMissing = await needsDepositConfirmation(bookingId);
+  // An online booking whose customer pays the rental fee by QR: the shop checks their paid screen before the drone goes out.
+  const feeQr = booking.status === "CONFIRMED" ? await pendingRentalFeeQr(bookingId) : null;
 
   // The wind at the shop for the next hour: a drone shouldn't go out when it is stronger than the drone can fly in.
   const wind = booking.status === "CONFIRMED" ? await checkWind(booking.shop_id, booking.drone_model, new Date(), new Date(Date.now() + 60 * 60_000)) : null;
@@ -93,6 +97,16 @@ export default async function MerchantPickupPage({ params }: { params: Promise<{
         </p>
       )}
 
+      {feeQr && (
+        <div className="space-y-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
+          <p className="font-semibold">The customer pays the rental fee ({formatMyr(feeQr.amountMyr)}) by QR</p>
+          <p>Ask to see the paid screen from their banking app, then confirm it. Hand over the drone only after that.</p>
+          <Link href={`/merchant/qr-payment/${feeQr.id}`} className="flex h-11 items-center justify-center rounded-xl bg-black text-sm font-semibold text-white dark:bg-white dark:text-black">
+            Check their QR payment
+          </Link>
+        </div>
+      )}
+
       {holdOnFile ? (
         <p className="rounded-xl border border-green-300 bg-green-50 p-3 text-sm text-green-900 dark:border-green-800 dark:bg-green-950 dark:text-green-200">
           <span className="font-semibold">Deposit held: {formatMyr(booking.deposit_myr)}</span> ({withController ? <>drone {formatMyr(profile.depositDroneMyr)} + {controllerProfile?.shortName} {formatMyr(controllerDepositFor(booking.drone_model, controller))}</> : <>drone only</>}){wasIdChecked(booking.drone_model, controller, booking.deposit_myr) && " ID checked: 40% of the full deposit."}
@@ -113,7 +127,7 @@ export default async function MerchantPickupPage({ params }: { params: Promise<{
       <PickupForm
         bookingId={booking.id}
         checklistItems={checklistForRental(items ?? [], controller, daily)}
-        disabled={booking.status !== "CONFIRMED" || holdMissing}
+        disabled={booking.status !== "CONFIRMED" || holdMissing || !!feeQr}
         batteriesCount={booking.batteries_count}
         photosRequired={profile.photosRequired}
         model={profile.key}

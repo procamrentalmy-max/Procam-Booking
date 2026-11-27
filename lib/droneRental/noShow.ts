@@ -32,7 +32,11 @@ export async function closeUncollectedDroneBookings(): Promise<{ closed: number;
       .is("actual_pickup_time", null)
       .select("id");
     if (error) errors.push(`close ${booking.id}: ${error.message}`);
-    else if (updated?.length) closed += 1;
+    else if (updated?.length) {
+      closed += 1;
+      // An online booking to be paid by QR that nobody collected: the fee was never confirmed, so that open payment is closed too.
+      await supabase.from("dr_qr_payments").update({ status: "CANCELLED", resolved_at: now.toISOString() }).eq("booking_id", booking.id).eq("kind", "RENTAL_FEE").eq("status", "PENDING");
+    }
   }
 
   // Step 2: let go of the deposit hold of every uncollected booking that is closed (including ones whose release failed earlier).

@@ -37,6 +37,7 @@ const GROUPS: { title: string; sections: Section[] }[] = [
       { href: "/admin/branding", label: "Branding", note: "The logo, the pictures on the landing page, and the payment QR" },
       { href: "/admin/whatsapp", label: "WhatsApp", note: "Booking messages on WhatsApp and by SMS: connection, templates to approve, what was sent" },
       { href: "/admin/tutorials", label: "Tutorials", note: "Headers with photos and videos for the Tutorial page" },
+      { href: "/admin/testing", label: "Testing mode", note: "Practise a handover with a merchant: a practice booking of any kind, paid any way, and what the customer sees" },
     ],
   },
   {

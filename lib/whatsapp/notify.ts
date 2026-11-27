@@ -7,6 +7,7 @@ import { chooseChannel } from "./channel";
 import { sendWhatsAppTemplate, whatsappMode } from "./send";
 import { sendSms, smsMode } from "@/lib/sms/send";
 import { WA_APP_URL, WA_TEMPLATES, fillTemplate, type WaKind } from "./templates";
+import { isTestEmail } from "@/lib/droneRental/testingScenarios";
 
 /** The time part of "15 Oct, 10:00" for the messages that only need a time of day. */
 function clockOf(date: Date, locale: Locale): string {
@@ -54,10 +55,12 @@ export async function notifyBooking(bookingId: string, kind: WaKind, options: No
       .maybeSingle();
     if (!booking) return;
     const [{ data: customer }, { data: shop }] = await Promise.all([
-      supabase.from("customers").select("name,phone").eq("id", booking.customer_id).maybeSingle(),
+      supabase.from("customers").select("name,phone,email").eq("id", booking.customer_id).maybeSingle(),
       supabase.from("dr_shops").select("name").eq("id", booking.shop_id).maybeSingle(),
     ]);
     if (!customer) return;
+    // A practice booking (testing mode) never sends anything to anyone.
+    if (isTestEmail(customer.email)) return;
     const route = chooseChannel({ whatsappNumber: booking.whatsapp_number, whatsappOptIn: booking.whatsapp_opt_in, phone: customer.phone });
     const to = route.to;
     if (!to) return;

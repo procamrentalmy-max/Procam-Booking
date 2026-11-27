@@ -5,6 +5,7 @@ import { getStripe, toCents } from "@/lib/stripe/client";
 import { createServiceRoleClient } from "@/lib/supabase/service";
 import type { DrPaidBy } from "@/lib/db/types";
 import { claimBookingSlot, cancelLostBooking } from "./claimSlot";
+import { isTestEmail } from "./testingScenarios";
 import { modelProfile, type BatteryCount, type DepositCapture, type ItemOutcome } from "./pricingRules";
 
 /** How a single payment is made: by card (Stripe) or in cash at the shop. Each payment on a booking is chosen on its own. */
@@ -129,14 +130,15 @@ async function savedPaymentMethodId(bookingId: string): Promise<string | null> {
  * charge): it is what the deposit is held on and what a later swap or late fee can be charged to. Returns the client
  * secret for the card form; finishCashCardSetup runs when they come back from it.
  */
-export async function startCashCardSetup(bookingId: string): Promise<{ clientSecret: string }> {
+export async function startCashCardSetup(bookingId: string, method: "CASH" | "QR" = "CASH"): Promise<{ clientSecret: string }> {
   const supabase = createServiceRoleClient();
   const stripe = getStripe();
 
   const { data: booking } = await supabase.from("dr_bookings").select("id,status,source,customer_id").eq("id", bookingId).single();
   if (!booking) throw new Error("Booking not found.");
   if (booking.status !== "PENDING_PAYMENT") throw new Error("This booking has already been paid.");
-  if (booking.source !== "MERCHANT_INSTANT") throw new Error("Paying in cash is only for walk-in rentals.");
+  // Cash is for walk-ins at the shop; paying by QR is for walk-ins and for online bookings too.
+  if (booking.source !== "MERCHANT_INSTANT" && !(booking.source === "ONLINE" && method === "QR")) throw new Error("Paying in cash is only for walk-in rentals.");
 
   const { data: customer } = await supabase.from("customers").select("id,name,email,stripe_customer_id").eq("id", booking.customer_id).single();
   if (!customer) throw new Error("Booking data is incomplete.");
@@ -170,13 +172,44 @@ export async function finishCashCardSetup(bookingId: string, setupIntentId: stri
   const paymentMethodId = typeof setupIntent.payment_method === "string" ? setupIntent.payment_method : setupIntent.payment_method?.id;
   if (!paymentMethodId) throw new Error("No card was saved.");
 
-  const { data: booking } = await supabase.from("dr_bookings").select("status,paid_by").eq("id", bookingId).single();
+  const { data: booking } = await supabase.from("dr_bookings").select("status,paid_by,source").eq("id", bookingId).single();
   if (!booking) throw new Error("Booking not found.");
   if (booking.status !== "PENDING_PAYMENT") return;
+  if (booking.source === "ONLINE" && method !== "QR") throw new Error("An online booking can be paid by card or by QR.");
 
   await supabase.from("dr_bookings").update({ stripe_payment_method_id: paymentMethodId }).eq("id", bookingId);
   await placeDroneDepositHold(bookingId, paymentMethodId, true);
   await supabase.from("dr_bookings").update({ paid_by: method }).eq("id", bookingId).eq("status", "PENDING_PAYMENT");
+}
+
+/**
+ * An online booking to be paid by QR: the customer's card is saved and the deposit is held, and that is what reserves the drone (the rental fee is
+ * paid by QR before or at pickup and confirmed by the shop before they hand it over). Claims the slot the same way a card payment does, so confirmation and
+ * the WhatsApp message happen now. If someone else took the last drone first, the hold is released and the booking is closed: returns false.
+ * Safe to run twice.
+ */
+export async function reserveOnlineQrBooking(bookingId: string): Promise<boolean> {
+  const supabase = createServiceRoleClient();
+  const { data: booking } = await supabase.from("dr_bookings").select("status,source,paid_by").eq("id", bookingId).single();
+  if (!booking || booking.source !== "ONLINE" || booking.paid_by !== "QR") return false;
+  if (booking.status === "CONFIRMED" || booking.status === "ACTIVE" || booking.status === "COMPLETED") return true;
+  if (booking.status !== "PENDING_PAYMENT") return false;
+  const claim = await claimBookingSlot(bookingId);
+  if (claim.claimed) {
+    // If the card form of this booking was opened too, its deposit hold is let go so the customer can't be held twice or charged the fee as well.
+    const { data: checkout } = await supabase.from("dr_bookings").select("deposit_checkout_intent").eq("id", bookingId).single();
+    if (checkout?.deposit_checkout_intent) {
+      try {
+        await getStripe().paymentIntents.cancel(checkout.deposit_checkout_intent);
+      } catch (err) {
+        if ((err as { code?: string }).code !== "payment_intent_unexpected_state") console.error("[drone qr] could not cancel the card form's payment", bookingId, (err as Error).message);
+      }
+    }
+    return true;
+  }
+  await cancelLostBooking(bookingId);
+  await releaseDepositHold(bookingId);
+  return false;
 }
 
 /**
@@ -189,8 +222,14 @@ export async function finishCashCardSetup(bookingId: string, setupIntentId: stri
 export async function markDroneBookingPaidOffline(bookingId: string, method: "CASH" | "QR"): Promise<void> {
   const supabase = createServiceRoleClient();
 
-  const { data: booking } = await supabase.from("dr_bookings").select("id,status,paid_by,rental_fee_myr").eq("id", bookingId).single();
+  const { data: booking } = await supabase.from("dr_bookings").select("id,status,source,paid_by,rental_fee_myr").eq("id", bookingId).single();
   if (!booking) throw new Error("Booking not found.");
+  // An online booking paid by QR was confirmed (the drone reserved) when the card was saved: the shop now has the fee, so only the payment is recorded.
+  if (booking.status === "CONFIRMED" && booking.source === "ONLINE" && method === "QR" && booking.paid_by === "QR") {
+    const { data: recorded } = await supabase.from("dr_payments").select("id").eq("booking_id", bookingId).eq("kind", "RENTAL_FEE").eq("provider", "qr").maybeSingle();
+    if (!recorded) await supabase.from("dr_payments").insert({ booking_id: bookingId, kind: "RENTAL_FEE", amount_myr: booking.rental_fee_myr, provider: "qr", provider_ref: `qr-${bookingId}`, status: "SUCCEEDED" });
+    return;
+  }
   if (booking.status !== "PENDING_PAYMENT") throw new Error("This order isn't waiting for payment any more.");
   if (booking.paid_by !== method) throw new Error(method === "QR" ? "The customer hasn't chosen to pay by QR and saved their card yet." : "The customer hasn't chosen cash and saved their card yet.");
 
@@ -334,10 +373,11 @@ async function finishCardBookingLocked(bookingId: string, depositIntentId: strin
 /** Lets go of the booking's deposit hold (the money was only reserved, never charged) and records that it is released. Safe to run twice. */
 export async function releaseDepositHold(bookingId: string): Promise<void> {
   const supabase = createServiceRoleClient();
-  const { data: hold } = await supabase.from("dr_deposit_authorizations").select("id,provider_ref,status").eq("booking_id", bookingId).maybeSingle();
+  const { data: hold } = await supabase.from("dr_deposit_authorizations").select("id,provider,provider_ref,status").eq("booking_id", bookingId).maybeSingle();
   if (!hold || hold.status !== "AUTHORIZED") return;
   try {
-    await getStripe().paymentIntents.cancel(hold.provider_ref);
+    // A practice booking (testing mode) has a recorded test hold, never a Stripe one.
+    if (hold.provider !== "test") await getStripe().paymentIntents.cancel(hold.provider_ref);
   } catch (err) {
     // Already gone (released or expired): the record below is still right.
     if ((err as { code?: string }).code !== "payment_intent_unexpected_state") throw err;
@@ -484,7 +524,9 @@ async function chargeOffSessionFee(params: {
     return { paymentId: cashPayment.id, providerRef };
   }
 
-  const { data: customer } = await supabase.from("customers").select("stripe_customer_id").eq("id", booking.customer_id).single();
+  const { data: customer } = await supabase.from("customers").select("stripe_customer_id,email").eq("id", booking.customer_id).single();
+  // A practice booking (testing mode) has no card: the fee is not charged and nothing is recorded.
+  if (isTestEmail(customer?.email)) return { paymentId: "test-no-charge", providerRef: "test-no-charge" };
   const paymentMethodId = customer?.stripe_customer_id ? await savedPaymentMethodId(params.bookingId) : null;
   if (!customer?.stripe_customer_id || !paymentMethodId) {
     // A booking confirmed with the local dev "skip payment" shortcut never had a card. That can only happen outside
@@ -557,7 +599,7 @@ export async function resolveDroneDeposit(params: {
 
   const { data: deposit } = await supabase
     .from("dr_deposit_authorizations")
-    .select("id,provider_ref,status,amount_myr")
+    .select("id,provider,provider_ref,status,amount_myr")
     .eq("booking_id", params.bookingId)
     .maybeSingle();
 
@@ -572,13 +614,13 @@ export async function resolveDroneDeposit(params: {
     const resolvedAt = new Date().toISOString();
     try {
       if (capture.totalMyr <= 0) {
-        await stripe.paymentIntents.cancel(deposit.provider_ref);
+        if (deposit.provider !== "test") await stripe.paymentIntents.cancel(deposit.provider_ref);
         await supabase
           .from("dr_deposit_authorizations")
           .update({ status: "RELEASED", resolved_at: resolvedAt, resolved_by: params.resolvedByStaffId })
           .eq("id", deposit.id);
       } else {
-        await stripe.paymentIntents.capture(deposit.provider_ref, { amount_to_capture: toCents(capture.totalMyr) });
+        if (deposit.provider !== "test") await stripe.paymentIntents.capture(deposit.provider_ref, { amount_to_capture: toCents(capture.totalMyr) });
         await supabase
           .from("dr_deposit_authorizations")
           .update({
