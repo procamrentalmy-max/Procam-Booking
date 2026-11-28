@@ -1,3 +1,4 @@
+import { RAIN_REFUND_PROVIDER, netRentalFeeMyr } from "@/lib/droneRental/rainRefundRules";
 import Link from "next/link";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { MAX_RENTAL_HOURS, MIN_RENTAL_HOURS, controllerLabel, hourlyRateFor, isDailyBooking, modelProfile, storedController } from "@/lib/droneRental/pricingRules";
@@ -62,7 +63,7 @@ export default async function DroneSalesPage({ searchParams }: { searchParams: P
   const range: RangeKey = RANGES.some((r) => r.key === rangeParam) ? (rangeParam as RangeKey) : "30d";
 
   const supabase = await createServerSupabaseClient();
-  const [{ data: bookings }, { data: shops }, { data: drones }, { data: swaps }, { data: lateFees }, flyerBookings] = await Promise.all([
+  const [{ data: bookings }, { data: shops }, { data: drones }, { data: swaps }, { data: lateFees }, { data: rainRefunds }, flyerBookings] = await Promise.all([
     supabase
       .from("dr_bookings")
       .select(
@@ -72,6 +73,7 @@ export default async function DroneSalesPage({ searchParams }: { searchParams: P
     supabase.from("dr_drones").select("id,human_id,shop_id,status,cost_price_myr,model_key"),
     supabase.from("dr_battery_swaps").select("booking_id,fee_myr"),
     supabase.from("dr_payments").select("booking_id,amount_myr").eq("kind", "LATE_FEE").eq("status", "SUCCEEDED"),
+    supabase.from("dr_payments").select("booking_id,amount_myr").eq("provider", RAIN_REFUND_PROVIDER).eq("status", "REFUNDED"),
     loadFlyerBookings(),
   ]);
 
@@ -85,8 +87,12 @@ export default async function DroneSalesPage({ searchParams }: { searchParams: P
   const lateFeeByBooking = new Map<string, number>();
   for (const p of lateFees ?? []) lateFeeByBooking.set(p.booking_id, (lateFeeByBooking.get(p.booking_id) ?? 0) + Number(p.amount_myr));
 
+  // Rain refunds (50% of the fee given back) come off the rental fee.
+  const rainByBooking = new Map<string, number>();
+  for (const p of rainRefunds ?? []) rainByBooking.set(p.booking_id, (rainByBooking.get(p.booking_id) ?? 0) + Number(p.amount_myr));
+
   const parts = (b: NonNullable<typeof bookings>[number]) => {
-    const rental = Number(b.rental_fee_myr);
+    const rental = netRentalFeeMyr(Number(b.rental_fee_myr), rainByBooking.get(b.id) ?? 0);
     const swap = swapFeeByBooking.get(b.id) ?? 0;
     const late = lateFeeByBooking.get(b.id) ?? 0;
     const kept = Number(b.drone_charge_myr) + Number(b.controller_charge_myr);

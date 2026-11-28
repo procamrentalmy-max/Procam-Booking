@@ -10,6 +10,8 @@ import { checklistForRental } from "@/lib/droneRental/checklist";
 import { checkWind } from "@/lib/droneRental/wind";
 import { needsDepositConfirmation } from "@/lib/droneRental/payment";
 import { pendingRentalFeeQr } from "@/lib/droneRental/qrPayments";
+import { getRainRefundState } from "@/lib/droneRental/rainRefund";
+import { RainRefundButton } from "@/components/droneRental/RainRefundButton";
 import { formatWind } from "@/lib/droneRental/windRules";
 import { formatMalaysiaTime } from "@/lib/i18n/locale";
 import { PickupForm } from "./PickupForm";
@@ -45,6 +47,8 @@ export default async function MerchantPickupPage({ params }: { params: Promise<{
   const holdMissing = await needsDepositConfirmation(bookingId);
   // An online booking whose customer pays the rental fee by QR: the shop checks their paid screen before the drone goes out.
   const feeQr = booking.status === "CONFIRMED" ? await pendingRentalFeeQr(bookingId) : null;
+  // It is raining and the customer can't fly: they get 50% of the fee back and the booking is closed.
+  const rain = await getRainRefundState(bookingId);
 
   // The wind at the shop for the next hour: a drone shouldn't go out when it is stronger than the drone can fly in.
   const wind = booking.status === "CONFIRMED" ? await checkWind(booking.shop_id, booking.drone_model, new Date(), new Date(Date.now() + 60 * 60_000)) : null;
@@ -106,6 +110,8 @@ export default async function MerchantPickupPage({ params }: { params: Promise<{
           </Link>
         </div>
       )}
+
+      {(booking.status === "CONFIRMED" || rain.refundedMyr > 0) && <RainRefundButton bookingId={booking.id} info={rain.info} refundedMyr={rain.refundedMyr} paidMethod={rain.method} />}
 
       {holdOnFile ? (
         <p className="rounded-xl border border-green-300 bg-green-50 p-3 text-sm text-green-900 dark:border-green-800 dark:bg-green-950 dark:text-green-200">

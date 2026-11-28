@@ -1,3 +1,4 @@
+import { RAIN_REFUND_PROVIDER, netRentalFeeMyr } from "@/lib/droneRental/rainRefundRules";
 import Link from "next/link";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { ColumnChart, MarginDial, ProgressBar, RankedBars, shortMyr } from "@/components/droneRental/DroneCharts";
@@ -65,11 +66,12 @@ export default async function DroneProfitPage({ searchParams }: { searchParams: 
   const range: RangeKey = RANGES.some((r) => r.key === rangeParam) ? (rangeParam as RangeKey) : "year";
 
   const supabase = await createServerSupabaseClient();
-  const [{ data: bookings }, { data: drones }, { data: swaps }, { data: lateFees }, { data: messages }, { data: batteries }, flyerBookings] = await Promise.all([
+  const [{ data: bookings }, { data: drones }, { data: swaps }, { data: lateFees }, { data: rainRefunds }, { data: messages }, { data: batteries }, flyerBookings] = await Promise.all([
     supabase.from("dr_bookings").select("id,status,drone_id,start_time,actual_return_time,batteries_count,rental_fee_myr,drone_charge_myr,controller_charge_myr"),
     supabase.from("dr_drones").select("id,human_id,status,cost_price_myr"),
     supabase.from("dr_battery_swaps").select("booking_id,fee_myr"),
     supabase.from("dr_payments").select("booking_id,amount_myr").eq("kind", "LATE_FEE").eq("status", "SUCCEEDED"),
+    supabase.from("dr_payments").select("booking_id,amount_myr").eq("provider", RAIN_REFUND_PROVIDER).eq("status", "REFUNDED"),
     supabase.from("wa_messages").select("booking_id,status"),
     supabase.from("dr_batteries").select("id"),
     loadFlyerBookings(),
@@ -93,10 +95,14 @@ export default async function DroneProfitPage({ searchParams }: { searchParams: 
   for (const p of lateFees ?? []) slot(p.booking_id).late.push(Number(p.amount_myr));
   for (const m of messages ?? []) if (m.booking_id && m.status !== "FAILED") slot(m.booking_id).messages += 1;
 
+  // Rain refunds (50% of the fee given back) come off the rental fee.
+  const rainByBooking = new Map<string, number>();
+  for (const p of rainRefunds ?? []) rainByBooking.set(p.booking_id, (rainByBooking.get(p.booking_id) ?? 0) + Number(p.amount_myr));
+
   /** What one paid booking brought in and what it cost, in ringgit. */
   const money = (b: (typeof everything)[number]) => {
     const e = extra.get(b.id) ?? { swaps: [], late: [], messages: 0 };
-    const rental = Number(b.rental_fee_myr);
+    const rental = netRentalFeeMyr(Number(b.rental_fee_myr), rainByBooking.get(b.id) ?? 0);
     const swapFees = e.swaps.reduce((n, x) => n + x, 0);
     const lateFees = e.late.reduce((n, x) => n + x, 0);
     const kept = Number(b.drone_charge_myr) + Number(b.controller_charge_myr);

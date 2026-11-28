@@ -14,6 +14,7 @@ import { getLocale } from "@/lib/i18n/getLocale";
 import { DepositConfirm } from "@/components/droneRental/DepositConfirm";
 import { DepositHoldNote } from "@/components/droneRental/DepositHoldNote";
 import { finishCardBooking, finishDepositConfirmation, needsDepositConfirmation } from "@/lib/droneRental/payment";
+import { rainRefundedMyr } from "@/lib/droneRental/rainRefundRules";
 import { createQrPayment } from "@/lib/droneRental/qrPayments";
 import { getPayQrUrl } from "@/lib/branding";
 import { SaveQrButton } from "@/components/droneRental/SaveQrButton";
@@ -76,6 +77,11 @@ export default async function DroneBookingDashboardPage({ params, searchParams }
     supabase.from("dr_shops").select("name,address,google_maps_url").eq("id", booking.shop_id).single(),
     supabase.from("dr_drones").select("human_id").eq("id", booking.drone_id).single(),
   ]);
+
+  // A rain refund given on this booking (50% of the rental fee), and whether it went back to the card.
+  const { data: rainRows } = await supabase.from("dr_payments").select("amount_myr,provider,status").eq("booking_id", booking.id).eq("kind", "RENTAL_FEE");
+  const rainRefunded = rainRefundedMyr(rainRows);
+  const paidByCard = (rainRows ?? []).some((p) => p.provider === "stripe" && p.status === "SUCCEEDED");
 
   // An online booking shows a QR for the merchant to scan; once they accept it the QR is gone (single use).
   const showQr = booking.status === "CONFIRMED" && booking.source === "ONLINE" && !booking.checked_in_at;
@@ -159,6 +165,13 @@ export default async function DroneBookingDashboardPage({ params, searchParams }
           {/* eslint-disable-next-line @next/next/no-img-element -- a generated data: URL, not an optimizable asset */}
           <img src={qrDataUrl} alt={t.booking.qrAlt} className="mx-auto mt-3 h-56 w-56 rounded-lg" />
           <p className="mt-3 text-xs text-zinc-400">{t.booking.qrNote}</p>
+        </div>
+      )}
+
+      {rainRefunded > 0 && (
+        <div role="status" className="rounded-xl border border-sky-300 bg-sky-50 p-4 text-center text-sm text-sky-900 dark:border-sky-800 dark:bg-sky-950 dark:text-sky-200">
+          <p className="font-semibold">{t.booking.rainRefund(formatMyr(rainRefunded))}</p>
+          {paidByCard && <p className="mt-1">{t.booking.rainRefundCard}</p>}
         </div>
       )}
 

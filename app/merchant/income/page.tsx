@@ -1,3 +1,4 @@
+import { netRentalFeeMyr, rainRefundedMyr } from "@/lib/droneRental/rainRefundRules";
 import { getAuthContext } from "@/lib/auth/session";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createServiceRoleClient } from "@/lib/supabase/service";
@@ -69,7 +70,8 @@ export default async function ShopIncomePage() {
     start_time: b.start_time,
     batteries_count: b.batteries_count,
     drone_model: b.drone_model,
-    rental_fee_myr: b.rental_fee_myr,
+    // What the customer really paid: a rain refund (50% back) is taken off.
+    rental_fee_myr: netRentalFeeMyr(Number(b.rental_fee_myr), rainRefundedMyr(b.dr_payments)),
     drone_charge_myr: b.drone_charge_myr,
     controller_charge_myr: b.controller_charge_myr,
     referred: !!b.referrer_id,

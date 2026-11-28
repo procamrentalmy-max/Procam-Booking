@@ -5,6 +5,8 @@ import { createServiceRoleClient } from "@/lib/supabase/service";
 import { controllerProfileFor, includesController, isDailyBooking, modelProfile, storedController, wasIdChecked } from "@/lib/droneRental/pricingRules";
 import { checklistForRental } from "@/lib/droneRental/checklist";
 import { batteryLabel } from "@/lib/droneRental/format";
+import { getRainRefundState } from "@/lib/droneRental/rainRefund";
+import { RainRefundButton } from "@/components/droneRental/RainRefundButton";
 import { ReturnForm } from "./ReturnForm";
 
 export default async function MerchantReturnPage({ params }: { params: Promise<{ bookingId: string }> }) {
@@ -18,6 +20,8 @@ export default async function MerchantReturnPage({ params }: { params: Promise<{
   const withController = includesController(booking.drone_model, controller);
   const controllerProfile = controllerProfileFor(booking.drone_model, controller);
   const daily = isDailyBooking(booking);
+  // It rained during the rental: the customer gets 50% of the fee back (offered while the drone is out, and after it is back).
+  const rain = await getRainRefundState(bookingId);
 
   const [{ data: customer }, { data: drone }, { data: items }, { data: hold }, { data: heldBatteries }, { data: controllerUnit }] = await Promise.all([
     supabase.from("customers").select("name,phone").eq("id", booking.customer_id).single(),
@@ -52,6 +56,7 @@ export default async function MerchantReturnPage({ params }: { params: Promise<{
           </p>
         )}
       </div>
+      {(rain.info?.effect === "REFUND" || rain.refundedMyr > 0) && <RainRefundButton bookingId={booking.id} info={rain.info} refundedMyr={rain.refundedMyr} paidMethod={rain.method} />}
       <ReturnForm
         bookingId={booking.id}
         checklistItems={checklistForRental(items ?? [], controller, daily)}

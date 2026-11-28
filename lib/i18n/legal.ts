@@ -218,7 +218,20 @@ export const legalEn = {
         ],
       },
       {
-        title: "7. Contact",
+        title: "7. Rain: 50% back",
+        blocks: [
+          { p: "Drones cannot fly safely in the rain. If it is raining and you cannot fly, we give you back 50% of the rental fee. Tell the shop staff, or contact us with your booking number." },
+          {
+            ul: [
+              "Before you collect the drone: the booking is closed, your deposit hold is released and you get 50% of the rental fee back.",
+              "While you have the drone, or after you return it: you get 50% of the rental fee back.",
+              "It is given once per booking and covers the rental fee only. Late fees and battery swaps are not part of it.",
+            ],
+          },
+        ],
+      },
+      {
+        title: "8. Contact",
         blocks: [{ p: "Send us your booking number on the {link:contact}. See also the {link:terms}." }],
       },
     ],
@@ -527,7 +540,20 @@ export const legalMs: LegalText = {
         ],
       },
       {
-        title: "7. Hubungi",
+        title: "7. Hujan: 50% dikembalikan",
+        blocks: [
+          { p: "Dron tidak boleh terbang dengan selamat dalam hujan. Jika hujan dan anda tidak dapat terbang, kami memulangkan 50% daripada yuran sewa. Beritahu kakitangan kedai, atau hubungi kami dengan nombor tempahan anda." },
+          {
+            ul: [
+              "Sebelum anda mengambil dron: tempahan ditutup, pegangan deposit anda dilepaskan dan anda mendapat balik 50% yuran sewa.",
+              "Semasa anda memegang dron, atau selepas anda memulangkannya: anda mendapat balik 50% yuran sewa.",
+              "Ia diberikan sekali bagi setiap tempahan dan hanya meliputi yuran sewa. Caj lewat dan tukar bateri tidak termasuk.",
+            ],
+          },
+        ],
+      },
+      {
+        title: "8. Hubungi",
         blocks: [{ p: "Hantarkan nombor tempahan anda kepada kami di {link:contact}. Lihat juga {link:terms}." }],
       },
     ],
@@ -832,7 +858,20 @@ export const legalZh: LegalText = {
         ],
       },
       {
-        title: "7. 联系方式",
+        title: "7. 下雨：退还 50%",
+        blocks: [
+          { p: "无人机不能在雨中安全飞行。如果下雨导致您无法飞行，我们会退还 50% 的租金。请告诉店员，或联系我们并提供您的预订编号。" },
+          {
+            ul: [
+              "取机之前：预订会被关闭，押金冻结会被释放，并退还 50% 的租金。",
+              "无人机在您手上时，或归还之后：退还 50% 的租金。",
+              "每个预订只能退一次，只包括租金。逾期费和换电池费用不在其内。",
+            ],
+          },
+        ],
+      },
+      {
+        title: "8. 联系方式",
         blocks: [{ p: "请在{link:contact}把您的预订编号发给我们。另请参阅{link:terms}。" }],
       },
     ],

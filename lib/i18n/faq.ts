@@ -172,7 +172,7 @@ export const faqEn: FaqPage = {
           q: "What about wind and rain?",
           blocks: [
             {
-              p: "Online booking is blocked when the forecast wind at the shop is stronger than the drone's limit: {neo2Wind} m/s for the Neo 2 and {neoWind} m/s for the Neo. Do not fly in rain, and do not fly if it feels unsafe, especially over water or near the beach. If we have to cancel because of weather and you cannot rebook, you get a full refund.",
+              p: "Online booking is blocked when the forecast wind at the shop is stronger than the drone's limit: {neo2Wind} m/s for the Neo 2 and {neoWind} m/s for the Neo. Do not fly in rain, and do not fly if it feels unsafe, especially over water or near the beach. If we have to cancel because of weather and you cannot rebook, you get a full refund. If it rains and you cannot fly, you get 50% of the rental fee back: tell the shop staff.",
             },
           ],
         },
@@ -393,7 +393,7 @@ export const faqMs: FaqPage = {
           q: "Bagaimana dengan angin dan hujan?",
           blocks: [
             {
-              p: "Tempahan dalam talian disekat apabila ramalan angin di kedai lebih kuat daripada had dron: {neo2Wind} m/s untuk Neo 2 dan {neoWind} m/s untuk Neo. Jangan terbang semasa hujan, dan jangan terbang jika terasa tidak selamat, terutamanya di atas air atau berhampiran pantai. Jika kami terpaksa membatalkan kerana cuaca dan anda tidak dapat menempah semula, anda mendapat bayaran balik penuh.",
+              p: "Tempahan dalam talian disekat apabila ramalan angin di kedai lebih kuat daripada had dron: {neo2Wind} m/s untuk Neo 2 dan {neoWind} m/s untuk Neo. Jangan terbang semasa hujan, dan jangan terbang jika terasa tidak selamat, terutamanya di atas air atau berhampiran pantai. Jika kami terpaksa membatalkan kerana cuaca dan anda tidak dapat menempah semula, anda mendapat bayaran balik penuh. Jika hujan dan anda tidak dapat terbang, anda mendapat balik 50% yuran sewa: beritahu kakitangan kedai.",
             },
           ],
         },
@@ -614,7 +614,7 @@ export const faqZh: FaqPage = {
           q: "风和雨怎么办？",
           blocks: [
             {
-              p: "当门店的预报风速超过无人机的上限时，网上预订会被停止：Neo 2 为 {neo2Wind} 米/秒，Neo 为 {neoWind} 米/秒。下雨时不要飞行；如果觉得不安全也不要飞，尤其是在水面上或海滩附近。如果因天气我们不得不取消、而您无法改期，将全额退款。",
+              p: "当门店的预报风速超过无人机的上限时，网上预订会被停止：Neo 2 为 {neo2Wind} 米/秒，Neo 为 {neoWind} 米/秒。下雨时不要飞行；如果觉得不安全也不要飞，尤其是在水面上或海滩附近。如果因天气我们不得不取消、而您无法改期，将全额退款。如果下雨导致您无法飞行，将退还 50% 的租金：请告诉店员。",
             },
           ],
         },

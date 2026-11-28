@@ -4,6 +4,8 @@ import { formatMalaysiaTime } from "@/lib/i18n/locale";
 import { formatMyr } from "@/lib/droneRental/pricingRules";
 import { REFERRER_SHARE } from "@/lib/referral";
 import { loadFlyerBookings } from "@/lib/referralStats";
+import { RAIN_REFUND_PROVIDER, RAIN_REFUND_SHARE, netRentalFeeMyr, rainRefundAmountMyr, rainRefundEffect, rainRefundedMyr } from "@/lib/droneRental/rainRefundRules";
+import { RainRefundButton } from "@/components/droneRental/RainRefundButton";
 
 export const dynamic = "force-dynamic";
 
@@ -52,6 +54,17 @@ export default async function DroneBookingsPage() {
   ]);
   const flyerName = new Map((flyers ?? []).map((f) => [f.id, f.name]));
 
+  // The rental fee payments of the latest bookings (how each was paid, and any rain refund), and every rain refund (to count this month's fees net).
+  const recentIds = (recent ?? []).map((b) => b.id);
+  const [{ data: recentPayments }, { data: allRainRefunds }] = await Promise.all([
+    recentIds.length ? supabase.from("dr_payments").select("booking_id,kind,provider,amount_myr,status").eq("kind", "RENTAL_FEE").in("booking_id", recentIds) : Promise.resolve({ data: [] as { booking_id: string; kind: string; provider: string; amount_myr: number; status: string }[] }),
+    supabase.from("dr_payments").select("booking_id,amount_myr,provider,status").eq("provider", RAIN_REFUND_PROVIDER),
+  ]);
+  const paymentsByBooking = new Map<string, NonNullable<typeof recentPayments>>();
+  for (const p of recentPayments ?? []) paymentsByBooking.set(p.booking_id, [...(paymentsByBooking.get(p.booking_id) ?? []), p]);
+  const rainByBooking = new Map<string, number>();
+  for (const p of allRainRefunds ?? []) if (p.status === "REFUNDED") rainByBooking.set(p.booking_id, (rainByBooking.get(p.booking_id) ?? 0) + Number(p.amount_myr));
+
   const customerIds = [...new Set((recent ?? []).map((b) => b.customer_id))];
   const { data: customers } = customerIds.length
     ? await supabase.from("customers").select("id,name,phone").in("id", customerIds)
@@ -61,7 +74,8 @@ export default async function DroneBookingsPage() {
   const droneHumanById = new Map((drones ?? []).map((d) => [d.id, d.human_id]));
 
   const paidThisMonth = (monthBookings ?? []).filter((b) => PAID_STATUSES.includes(b.status));
-  const feesThisMonth = paidThisMonth.reduce((sum, b) => sum + Number(b.rental_fee_myr), 0);
+  // What customers really paid: a rain refund (50% back) is taken off the fee.
+  const feesThisMonth = paidThisMonth.reduce((sum, b) => sum + netRentalFeeMyr(Number(b.rental_fee_myr), rainByBooking.get(b.id) ?? 0), 0);
   // Paid bookings this month that came from a flyer, and the flyer places' 10% on them.
   const flyerThisMonth = paidThisMonth.filter((b) => b.referrer_id);
   const flyerCommissionThisMonth = flyerThisMonth.reduce((sum, b) => sum + (flyerBookings.get(b.id)?.commission ?? 0), 0);
@@ -96,6 +110,12 @@ export default async function DroneBookingsPage() {
           {(recent ?? []).map((b) => {
             const customer = customerById.get(b.customer_id);
             const kept = Number(b.drone_charge_myr) + Number(b.controller_charge_myr);
+            const rows = paymentsByBooking.get(b.id) ?? [];
+            const refunded = rainRefundedMyr(rows);
+            const rainEffect = rainRefundEffect(b.status, refunded);
+            const paidRow = rows.find((p) => p.kind === "RENTAL_FEE" && p.provider !== RAIN_REFUND_PROVIDER && p.status === "SUCCEEDED");
+            const rainMethod = paidRow ? (paidRow.provider === "stripe" ? "CARD" : paidRow.provider === "qr" ? "QR" : paidRow.provider === "test" ? "TEST" : "CASH") : null;
+            const rainAmount = rainRefundAmountMyr(Number(b.rental_fee_myr));
             return (
               <div key={b.id} className="flex flex-col gap-1 p-3 text-sm sm:flex-row sm:items-center sm:justify-between">
                 <div>
@@ -107,6 +127,12 @@ export default async function DroneBookingsPage() {
                     {formatMalaysiaTime(new Date(b.end_time), "en")}
                     {b.source === "MERCHANT_INSTANT" ? " · walk-in" : ""}
                   </p>
+                  {refunded > 0 && <p className="text-xs font-medium text-sky-700 dark:text-sky-400">Rain refund: {formatMyr(refunded)} given back ({Math.round(RAIN_REFUND_SHARE * 100)}% of the fee)</p>}
+                  {rainEffect && rainMethod && rainAmount > 0 && (
+                    <div className="pt-1">
+                      <RainRefundButton bookingId={b.id} info={{ amountMyr: rainAmount, effect: rainEffect, method: rainMethod }} compact />
+                    </div>
+                  )}
                   {b.referrer_id && (
                     <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
                       Flyer: {flyerName.get(b.referrer_id) ?? "—"}
@@ -116,7 +142,7 @@ export default async function DroneBookingsPage() {
                 </div>
                 <div className="flex items-center gap-3">
                   {kept > 0 && <span className="text-xs text-red-600">Kept {formatMyr(kept)}</span>}
-                  <span className="text-sm font-medium">{formatMyr(Number(b.rental_fee_myr))}</span>
+                  <span className="text-sm font-medium">{formatMyr(netRentalFeeMyr(Number(b.rental_fee_myr), refunded))}</span>
                   <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_BADGE[b.status] ?? ""}`}>{b.status.replace("_", " ")}</span>
                 </div>
               </div>

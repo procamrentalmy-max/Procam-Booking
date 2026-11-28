@@ -1,3 +1,4 @@
+import { netRentalFeeMyr, rainRefundedMyr } from "@/lib/droneRental/rainRefundRules";
 import "server-only";
 import { createServiceRoleClient } from "@/lib/supabase/service";
 import type { DrPaidBy, DrReferralPayoutRow, DrReferrerRow } from "@/lib/db/types";
@@ -56,7 +57,8 @@ function toIncomeBooking(b: BookingRow): IncomeBooking {
     start_time: b.start_time,
     batteries_count: b.batteries_count,
     drone_model: b.drone_model,
-    rental_fee_myr: b.rental_fee_myr,
+    // What the customer really paid: a rain refund (50% back) is taken off.
+    rental_fee_myr: netRentalFeeMyr(Number(b.rental_fee_myr), rainRefundedMyr(b.dr_payments)),
     drone_charge_myr: b.drone_charge_myr,
     controller_charge_myr: b.controller_charge_myr,
     swaps: (b.dr_battery_swaps ?? []).filter((s) => Number(s.fee_myr) > 0 && (!s.swap_shop_id || s.swap_shop_id === b.shop_id)).map((s) => ({ feeMyr: Number(s.fee_myr), paidBy: paidBy(s.paid_by) })),
