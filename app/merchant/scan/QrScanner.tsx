@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import jsQR from "jsqr";
+import { Spinner } from "@/components/Spinner";
 
 /** Only our own merchant QR pages are followed: the booking QR and the battery-swap QR (which carries ?shop=). */
 const MERCHANT_QR_PATH = /^\/merchant\/(scan|swap)\/[A-Za-z0-9_-]+(\?shop=[A-Za-z0-9_-]+)?$/;
@@ -96,7 +97,11 @@ export function QrScanner() {
       <div className="relative aspect-square overflow-hidden rounded-2xl bg-black">
         <video ref={videoRef} playsInline muted className="h-full w-full object-cover" />
         <div className="pointer-events-none absolute inset-8 rounded-2xl border-2 border-white/80" />
-        {starting && <p className="absolute inset-0 flex items-center justify-center text-sm text-white">Starting camera…</p>}
+        {starting && (
+          <p className="absolute inset-0 flex items-center justify-center gap-2 text-sm text-white">
+            <Spinner /> Starting camera…
+          </p>
+        )}
       </div>
       <canvas ref={canvasRef} className="hidden" />
       {message && (

@@ -2,6 +2,7 @@ import { createServiceRoleClient } from "@/lib/supabase/service";
 import { getAuthContext } from "@/lib/auth/session";
 import { getTestingState } from "@/lib/droneRental/testingMode";
 import { acceptTestingAction, declineTestingAction, exitTestingAction } from "@/app/merchant/testingActions";
+import { SubmitButton } from "@/components/SubmitButton";
 import { TestingWatcher } from "./TestingWatcher";
 
 /**
@@ -32,15 +33,15 @@ export async function TestingBanner() {
           <div className="grid grid-cols-2 gap-2">
             <form action={acceptTestingAction}>
               <input type="hidden" name="shopId" value={s.shopId} />
-              <button type="submit" className="h-12 w-full rounded-xl bg-black text-base font-semibold text-white dark:bg-white dark:text-black">
+              <SubmitButton className="h-12 w-full rounded-xl bg-black text-base font-semibold text-white dark:bg-white dark:text-black">
                 Start testing mode
-              </button>
+              </SubmitButton>
             </form>
             <form action={declineTestingAction}>
               <input type="hidden" name="shopId" value={s.shopId} />
-              <button type="submit" className="h-12 w-full rounded-xl border border-amber-500 bg-white text-base font-semibold text-amber-900 dark:bg-zinc-900 dark:text-amber-200">
+              <SubmitButton className="h-12 w-full rounded-xl border border-amber-500 bg-white text-base font-semibold text-amber-900 dark:bg-zinc-900 dark:text-amber-200">
                 Not now
-              </button>
+              </SubmitButton>
             </form>
           </div>
         </div>
@@ -53,9 +54,9 @@ export async function TestingBanner() {
           </div>
           <form action={exitTestingAction}>
             <input type="hidden" name="shopId" value={s.shopId} />
-            <button type="submit" className="shrink-0 rounded-lg border border-amber-600 bg-white px-3 py-2 text-xs font-semibold dark:bg-zinc-900">
+            <SubmitButton className="shrink-0 rounded-lg border border-amber-600 bg-white px-3 py-2 text-xs font-semibold dark:bg-zinc-900">
               Stop
-            </button>
+            </SubmitButton>
           </form>
         </div>
       ))}
