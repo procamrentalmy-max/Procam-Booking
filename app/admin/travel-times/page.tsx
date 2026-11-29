@@ -2,6 +2,7 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { inputClass, primaryButtonClass } from "@/components/formStyles";
 import { DEFAULT_TRAVEL_MINUTES } from "@/lib/locker-engine/routing";
 import { updateTravelTimesAction } from "./actions";
+import { SubmitButton } from "@/components/SubmitButton";
 
 export default async function TravelTimesPage() {
   const supabase = await createServerSupabaseClient();
@@ -75,9 +76,9 @@ export default async function TravelTimesPage() {
               </tbody>
             </table>
           </div>
-          <button type="submit" className={primaryButtonClass}>
+          <SubmitButton className={primaryButtonClass}>
             Save Travel Times
-          </button>
+          </SubmitButton>
         </form>
       )}
     </div>

@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { inputClass, pressableClass, primaryButtonClass } from "@/components/formStyles";
+import { Spinner } from "@/components/Spinner";
 import { TEST_BOOKING_METHODS, TEST_PAYMENT_METHODS, type TestBookingMethod, type TestPaymentMethod } from "@/lib/droneRental/testingScenarios";
 import { endTestingAction, requestTestingAction, startScenarioAction, type ScenarioResult } from "./actions";
 
@@ -23,8 +24,13 @@ export function TestingConsole({ shops }: { shops: TestingShop[] }) {
   const shop = shops.find((s) => s.id === shopId) ?? null;
   const payments = booking ? TEST_PAYMENT_METHODS[booking] : [];
 
-  function run<T extends { ok: boolean }>(fn: () => Promise<T>, then?: (r: T) => void) {
+  // Which button was pressed, so only that one spins while the others just wait.
+  const [working, setWorking] = useState<string | null>(null);
+  const spinning = (key: string) => pending && working === key;
+
+  function run<T extends { ok: boolean }>(key: string, fn: () => Promise<T>, then?: (r: T) => void) {
     setError(null);
+    setWorking(key);
     start(async () => {
       const r = await fn();
       if (!r.ok) setError((r as unknown as { error: string }).error);
@@ -63,7 +69,8 @@ export function TestingConsole({ shops }: { shops: TestingShop[] }) {
           {shop?.state === "NONE" && (
             <div className="space-y-2 pt-1">
               <p className="text-sm text-zinc-500">Not in testing mode. The merchant gets a notification and has to accept it.</p>
-              <button type="button" disabled={pending} onClick={() => run(() => requestTestingAction(shop.id))} className={`w-full ${primaryButtonClass} h-11 rounded-full disabled:opacity-50`}>
+              <button type="button" disabled={pending} onClick={() => run("request", () => requestTestingAction(shop.id))} className={`flex w-full items-center justify-center gap-2 ${primaryButtonClass} h-11 rounded-full disabled:opacity-50`}>
+                {spinning("request") && <Spinner />}
                 Start testing mode
               </button>
             </div>
@@ -73,7 +80,8 @@ export function TestingConsole({ shops }: { shops: TestingShop[] }) {
               <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
                 Waiting for the merchant to accept. They see the notification at the top of their dashboard. This page updates by itself.
               </p>
-              <button type="button" disabled={pending} onClick={() => run(() => endTestingAction(shop.id))} className={`w-full rounded-full border py-2.5 text-sm font-semibold ${pressableClass}`}>
+              <button type="button" disabled={pending} onClick={() => run("cancel", () => endTestingAction(shop.id))} className={`flex w-full items-center justify-center gap-2 rounded-full border py-2.5 text-sm font-semibold disabled:opacity-50 ${pressableClass}`}>
+                {spinning("cancel") && <Spinner />}
                 Cancel the request
               </button>
             </div>
@@ -86,6 +94,7 @@ export function TestingConsole({ shops }: { shops: TestingShop[] }) {
                 disabled={pending}
                 onClick={() =>
                   run(
+                    "end",
                     () => endTestingAction(shop.id),
                     () => {
                       setScenario(null);
@@ -94,8 +103,9 @@ export function TestingConsole({ shops }: { shops: TestingShop[] }) {
                     },
                   )
                 }
-                className={`rounded-full border px-4 py-2 text-sm font-semibold ${pressableClass}`}
+                className={`flex items-center justify-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold disabled:opacity-50 ${pressableClass}`}
               >
+                {spinning("end") && <Spinner />}
                 End testing mode
               </button>
             </div>
@@ -139,10 +149,11 @@ export function TestingConsole({ shops }: { shops: TestingShop[] }) {
               <button
                 type="button"
                 disabled={pending}
-                onClick={() => run(() => startScenarioAction(shop.id, booking, payment), (r) => setScenario(r as Extract<ScenarioResult, { ok: true }>))}
-                className={`w-full ${primaryButtonClass} h-11 rounded-full disabled:opacity-50`}
+                onClick={() => run("scenario", () => startScenarioAction(shop.id, booking, payment), (r) => setScenario(r as Extract<ScenarioResult, { ok: true }>))}
+                className={`flex w-full items-center justify-center gap-2 ${primaryButtonClass} h-11 rounded-full disabled:opacity-50`}
               >
-                {pending ? "Making the practice booking…" : "Start this test"}
+                {spinning("scenario") && <Spinner />}
+                {spinning("scenario") ? "Making the practice booking…" : "Start this test"}
               </button>
             )}
           </div>

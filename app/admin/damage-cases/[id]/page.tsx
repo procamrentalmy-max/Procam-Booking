@@ -5,6 +5,7 @@ import { getEvidencePhotoSignedUrl } from "@/lib/storage";
 import { primaryButtonClass } from "@/components/formStyles";
 import { DamageCaseResolutionForm } from "./DamageCaseResolutionForm";
 import { markDamageCaseUnderReviewAction } from "./actions";
+import { SubmitButton } from "@/components/SubmitButton";
 
 export default async function DamageCaseDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -76,9 +77,9 @@ export default async function DamageCaseDetailPage({ params }: { params: Promise
         {damageCase.status === "OPEN" && (
           <form action={markDamageCaseUnderReviewAction}>
             <input type="hidden" name="damageCaseId" value={damageCase.id} />
-            <button type="submit" className={primaryButtonClass}>
+            <SubmitButton className={primaryButtonClass}>
               Mark Under Review
-            </button>
+            </SubmitButton>
           </form>
         )}
       </div>

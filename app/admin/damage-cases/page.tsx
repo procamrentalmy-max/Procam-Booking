@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PendingLink } from "@/components/PendingLink";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export default async function DamageCasesPage() {
@@ -42,7 +42,7 @@ export default async function DamageCasesPage() {
         <h2 className="text-sm font-semibold text-zinc-500">Needs Resolution</h2>
         {openCases?.length ? (
           openCases.map((c) => (
-            <Link
+            <PendingLink
               key={c.id}
               href={`/admin/damage-cases/${c.id}`}
               className="block rounded-xl border border-red-200 p-4 hover:border-red-400 dark:border-red-900"
@@ -55,7 +55,7 @@ export default async function DamageCasesPage() {
                 {c.category.replace(/_/g, " ")} — {c.description}
               </p>
               <p className="mt-1 text-xs text-zinc-400">Reported {new Date(c.created_at).toLocaleString()}</p>
-            </Link>
+            </PendingLink>
           ))
         ) : (
           <p className="text-sm text-zinc-400">Nothing to resolve.</p>

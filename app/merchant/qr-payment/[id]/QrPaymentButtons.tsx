@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { pressableClass } from "@/components/formStyles";
+import { Spinner } from "@/components/Spinner";
 import { cancelQrPaymentAction, confirmQrPaymentAction } from "./actions";
 
 /** Confirm only after the customer's paid screen has been checked; "Not received" closes it (a walk-in rental is then cancelled). */
@@ -50,11 +51,13 @@ export function QrPaymentButtons({ id, amount, kind }: { id: string; amount: str
         type="button"
         disabled={busy !== null}
         onClick={confirm}
-        className="flex h-14 w-full items-center justify-center rounded-2xl bg-black text-base font-semibold text-white disabled:opacity-50 dark:bg-white dark:text-black"
+        className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-black text-base font-semibold text-white disabled:opacity-50 dark:bg-white dark:text-black"
       >
+        {busy === "confirm" && <Spinner />}
         {busy === "confirm" ? "Confirming…" : `Paid screen checked: confirm ${amount}`}
       </button>
-      <button type="button" disabled={busy !== null} onClick={cancel} className={`h-12 w-full rounded-xl border text-sm font-semibold disabled:opacity-50 ${pressableClass}`}>
+      <button type="button" disabled={busy !== null} onClick={cancel} className={`flex h-12 w-full items-center justify-center gap-2 rounded-xl border text-sm font-semibold disabled:opacity-50 ${pressableClass}`}>
+        {busy === "cancel" && <Spinner />}
         {busy === "cancel" ? "Closing…" : "Not received"}
       </button>
     </div>

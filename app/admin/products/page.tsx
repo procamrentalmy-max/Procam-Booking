@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { inputClass, primaryButtonClass, dangerButtonClass } from "@/components/formStyles";
 import { getProductImageUrl } from "@/lib/storage";
+import { SubmitButton } from "@/components/SubmitButton";
 import {
   createProductAction,
   updateProductAction,
@@ -44,9 +45,9 @@ export default async function ProductsPage() {
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" name="requiresPhoneCompatibility" /> Requires phone compatibility check
           </label>
-          <button type="submit" className={`${primaryButtonClass} sm:col-span-2`}>
+          <SubmitButton className={`${primaryButtonClass} sm:col-span-2`}>
             Create Product
-          </button>
+          </SubmitButton>
         </form>
       </section>
 
@@ -73,16 +74,16 @@ export default async function ProductsPage() {
               <form action={updateProductImageAction} className="flex flex-1 flex-wrap items-center gap-2">
                 <input type="hidden" name="id" value={product.id} />
                 <input type="file" name="image" accept="image/png,image/jpeg,image/webp" required className="text-sm" />
-                <button type="submit" className={primaryButtonClass}>
+                <SubmitButton className={primaryButtonClass}>
                   Upload
-                </button>
+                </SubmitButton>
               </form>
               {product.image_path && (
                 <form action={removeProductImageAction}>
                   <input type="hidden" name="id" value={product.id} />
-                  <button type="submit" className={dangerButtonClass}>
+                  <SubmitButton className={dangerButtonClass}>
                     Remove
-                  </button>
+                  </SubmitButton>
                 </form>
               )}
             </div>
@@ -113,9 +114,9 @@ export default async function ProductsPage() {
               <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" name="active" defaultChecked={product.active} /> Active
               </label>
-              <button type="submit" className={primaryButtonClass}>
+              <SubmitButton className={primaryButtonClass}>
                 Save
-              </button>
+              </SubmitButton>
             </form>
             {product.requires_phone_compatibility && (
               <Link

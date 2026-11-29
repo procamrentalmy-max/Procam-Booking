@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { rainRefundAction, type RainRefundResult } from "@/app/merchant/rainRefundActions";
 import { pressableClass } from "@/components/formStyles";
+import { Spinner } from "@/components/Spinner";
 import { formatMyr } from "@/lib/droneRental/pricingRules";
 
 type Props = {
@@ -87,7 +88,8 @@ export function RainRefundButton({ bookingId, info, refundedMyr = 0, paidMethod 
         That is 50% of the rental fee. {WHAT_HAPPENS[method]} {cancels ? "The booking is closed and the deposit hold is released." : "The rental carries on as it is."} It can only be done once and can&apos;t be undone.
       </p>
       <div className="grid grid-cols-2 gap-2">
-        <button type="button" disabled={pending} onClick={confirm} className="h-11 rounded-xl bg-black text-sm font-semibold text-white disabled:opacity-50 dark:bg-white dark:text-black">
+        <button type="button" disabled={pending} onClick={confirm} className="flex h-11 items-center justify-center gap-2 rounded-xl bg-black text-sm font-semibold text-white disabled:opacity-50 dark:bg-white dark:text-black">
+          {pending && <Spinner />}
           {pending ? "Refunding…" : `Yes, refund ${formatMyr(amountMyr)}`}
         </button>
         <button type="button" disabled={pending} onClick={() => setAsking(false)} className={`h-11 rounded-xl border text-sm font-semibold ${pressableClass}`}>

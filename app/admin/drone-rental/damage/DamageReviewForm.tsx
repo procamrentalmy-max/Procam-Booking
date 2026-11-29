@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { inputClass, primaryButtonClass } from "@/components/formStyles";
+import { Spinner } from "@/components/Spinner";
 import { formatMyr } from "@/lib/droneRental/pricingRules";
 import { reviewDamageAction } from "./actions";
 
@@ -116,7 +117,8 @@ export function DamageReviewForm({ bookingId, items, holdFound }: { bookingId: s
       )}
       {error && <p className="text-sm text-red-600">{error}</p>}
 
-      <button type="submit" disabled={loading} className={`w-full ${primaryButtonClass} h-12 rounded-full disabled:opacity-50`}>
+      <button type="submit" disabled={loading} className={`flex w-full items-center justify-center gap-2 ${primaryButtonClass} h-12 rounded-full disabled:opacity-50`}>
+        {loading && <Spinner />}
         {loading ? "Capturing…" : total > 0 ? `Capture ${formatMyr(total)} and finish` : "Charge nothing and release the deposit"}
       </button>
     </form>

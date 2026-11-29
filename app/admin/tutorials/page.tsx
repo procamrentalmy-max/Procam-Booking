@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PendingLink } from "@/components/PendingLink";
 import { getTutorialSections, type TutorialAudience } from "@/lib/tutorials";
 
 export const dynamic = "force-dynamic";
@@ -26,13 +26,13 @@ export default async function AdminTutorialsPage() {
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         {CARDS.map((c, i) => (
-          <Link key={c.slug} href={`/admin/tutorials/${c.slug}`} className="rounded-xl border border-zinc-200 p-4 hover:border-zinc-400 dark:border-zinc-800 dark:hover:border-zinc-600">
+          <PendingLink key={c.slug} href={`/admin/tutorials/${c.slug}`} className="rounded-xl border border-zinc-200 p-4 hover:border-zinc-400 dark:border-zinc-800 dark:hover:border-zinc-600">
             <p className="font-medium text-black dark:text-zinc-50">{c.title}</p>
             <p className="text-sm text-zinc-500">{c.note}</p>
             <p className="mt-2 text-xs text-zinc-500">
               {counts[i]} header{counts[i] === 1 ? "" : "s"}
             </p>
-          </Link>
+          </PendingLink>
         ))}
       </div>
     </div>

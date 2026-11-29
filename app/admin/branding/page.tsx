@@ -4,6 +4,7 @@ import { droneText } from "@/lib/i18n/drone";
 import { BATTERY_OPTIONS, DAILY_BATTERIES, DRONE_MODEL_PROFILES, ENABLED_DRONE_MODELS, comboKey, controllerLabel, hasDailyRate } from "@/lib/droneRental/pricingRules";
 import { inputClass, primaryButtonClass, dangerButtonClass } from "@/components/formStyles";
 import { uploadLogoAction, removeLogoAction, uploadLandingImageAction, removeLandingImageAction, uploadComboPictureAction, removeComboPictureAction, uploadPayQrAction, removePayQrAction, uploadFlightTipAction, removeFlightTipAction } from "./actions";
+import { SubmitButton } from "@/components/SubmitButton";
 
 const PICTURES: { slot: LandingImageSlot; title: string; note: string }[] = [
   { slot: "hero", title: "Picture at the top of the landing page", note: "Shown big in the top part of the home page, beside the headline. A landscape or square picture works best. Until you upload one, the drawn drone is shown." },
@@ -56,18 +57,18 @@ export default async function BrandingPage() {
             <input type="hidden" name="controller" value={controller} />
             <input type="hidden" name="batteries" value={batteries} />
             <input type="file" name="picture" accept="image/png,image/jpeg,image/webp" required className={`w-full ${inputClass}`} />
-            <button type="submit" className={primaryButtonClass}>
+            <SubmitButton className={primaryButtonClass}>
               {url ? "Replace picture" : "Upload picture"}
-            </button>
+            </SubmitButton>
           </form>
           {url && (
             <form action={removeComboPictureAction}>
               <input type="hidden" name="model" value={model} />
               <input type="hidden" name="controller" value={controller} />
               <input type="hidden" name="batteries" value={batteries} />
-              <button type="submit" className={dangerButtonClass}>
+              <SubmitButton className={dangerButtonClass}>
                 Remove picture
-              </button>
+              </SubmitButton>
             </form>
           )}
         </div>
@@ -103,16 +104,16 @@ export default async function BrandingPage() {
           required
           className={`w-full ${inputClass}`}
         />
-        <button type="submit" className={primaryButtonClass}>
+        <SubmitButton className={primaryButtonClass}>
           Upload
-        </button>
+        </SubmitButton>
       </form>
 
       {logoUrl && (
         <form action={removeLogoAction}>
-          <button type="submit" className={dangerButtonClass}>
+          <SubmitButton className={dangerButtonClass}>
             Remove logo (use default mark)
-          </button>
+          </SubmitButton>
         </form>
       )}
 
@@ -132,15 +133,15 @@ export default async function BrandingPage() {
         )}
         <form action={uploadPayQrAction} className="space-y-3">
           <input type="file" name="picture" accept="image/png,image/jpeg,image/webp" required className={`w-full ${inputClass}`} />
-          <button type="submit" className={primaryButtonClass}>
+          <SubmitButton className={primaryButtonClass}>
             {payQrUrl ? "Replace picture" : "Upload picture"}
-          </button>
+          </SubmitButton>
         </form>
         {payQrUrl && (
           <form action={removePayQrAction}>
-            <button type="submit" className={dangerButtonClass}>
+            <SubmitButton className={dangerButtonClass}>
               Remove picture
-            </button>
+            </SubmitButton>
           </form>
         )}
       </div>
@@ -167,16 +168,16 @@ export default async function BrandingPage() {
           <form action={uploadFlightTipAction} className="space-y-3">
             <input type="hidden" name="tip" value={i + 1} />
             <input type="file" name="picture" accept="image/png,image/jpeg,image/webp" required className={`w-full ${inputClass}`} />
-            <button type="submit" className={primaryButtonClass}>
+            <SubmitButton className={primaryButtonClass}>
               {tipUrls[i] ? "Replace picture" : "Upload picture"}
-            </button>
+            </SubmitButton>
           </form>
           {tipUrls[i] && (
             <form action={removeFlightTipAction}>
               <input type="hidden" name="tip" value={i + 1} />
-              <button type="submit" className={dangerButtonClass}>
+              <SubmitButton className={dangerButtonClass}>
                 Remove picture
-              </button>
+              </SubmitButton>
             </form>
           )}
         </div>
@@ -202,16 +203,16 @@ export default async function BrandingPage() {
           <form action={uploadLandingImageAction} className="space-y-3">
             <input type="hidden" name="slot" value={slot} />
             <input type="file" name="picture" accept="image/png,image/jpeg,image/webp" required className={`w-full ${inputClass}`} />
-            <button type="submit" className={primaryButtonClass}>
+            <SubmitButton className={primaryButtonClass}>
               {pictureUrls[slot] ? "Replace picture" : "Upload picture"}
-            </button>
+            </SubmitButton>
           </form>
           {pictureUrls[slot] && (
             <form action={removeLandingImageAction}>
               <input type="hidden" name="slot" value={slot} />
-              <button type="submit" className={dangerButtonClass}>
+              <SubmitButton className={dangerButtonClass}>
                 Remove picture
-              </button>
+              </SubmitButton>
             </form>
           )}
         </div>

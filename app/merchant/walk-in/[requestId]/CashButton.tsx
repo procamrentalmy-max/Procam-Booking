@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { markWalkInPaidCashAction, markWalkInPaidQrAction } from "./actions";
 import { pressableClass } from "@/components/formStyles";
+import { Spinner } from "@/components/Spinner";
 
 /** For a customer who would rather pay at the counter: the merchant takes the rental fee in cash and the order moves on to handover. */
 export function CashButton({ requestId, amount, qr = false }: { requestId: string; amount: string; qr?: boolean }) {
@@ -35,8 +36,9 @@ export function CashButton({ requestId, amount, qr = false }: { requestId: strin
         type="button"
         disabled={busy}
         onClick={run}
-        className={`h-12 w-full rounded-xl border text-sm font-semibold disabled:opacity-50 ${pressableClass}`}
+        className={`flex h-12 w-full items-center justify-center gap-2 rounded-xl border text-sm font-semibold disabled:opacity-50 ${pressableClass}`}
       >
+        {busy && <Spinner />}
         {busy ? "Saving…" : qr ? `Paid screen checked: ${amount} received by QR` : `Customer paid ${amount} in cash`}
       </button>
     </div>

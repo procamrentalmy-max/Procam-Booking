@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PendingLink } from "@/components/PendingLink";
 import { getAuthContext } from "@/lib/auth/session";
 import { canAccessShop } from "@/lib/droneRental/access";
 import { createServiceRoleClient } from "@/lib/supabase/service";
@@ -60,12 +60,12 @@ export default async function QrPaymentPage({ params }: { params: Promise<{ id: 
         <div className="space-y-3">
           <p className="rounded-2xl border border-green-300 bg-green-50 p-4 text-center text-sm font-semibold text-green-900 dark:border-green-800 dark:bg-green-950 dark:text-green-100">Confirmed. This payment is done.</p>
           {payment.kind === "BATTERY_SWAP_FEE" && (
-            <Link
+            <PendingLink
               href={`/merchant/battery-swap/${payment.booking_id}?shop=${payment.shop_id}`}
               className="flex h-14 items-center justify-center rounded-2xl bg-black text-base font-semibold text-white dark:bg-white dark:text-black"
             >
               Hand over the batteries
-            </Link>
+            </PendingLink>
           )}
         </div>
       ) : (

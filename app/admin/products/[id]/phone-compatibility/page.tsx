@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { inputClass, primaryButtonClass } from "@/components/formStyles";
 import { addPhoneCompatibilityAction, deletePhoneCompatibilityAction } from "./actions";
+import { SubmitButton } from "@/components/SubmitButton";
 
 export default async function PhoneCompatibilityPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -39,9 +40,9 @@ export default async function PhoneCompatibilityPage({ params }: { params: Promi
           <label className="flex items-center gap-2 text-sm sm:col-span-2">
             <input type="checkbox" name="compatible" defaultChecked /> Compatible
           </label>
-          <button type="submit" className={`${primaryButtonClass} sm:col-span-2`}>
+          <SubmitButton className={`${primaryButtonClass} sm:col-span-2`}>
             Add
-          </button>
+          </SubmitButton>
         </form>
       </section>
 
@@ -63,9 +64,9 @@ export default async function PhoneCompatibilityPage({ params }: { params: Promi
             <form action={deletePhoneCompatibilityAction}>
               <input type="hidden" name="id" value={entry.id} />
               <input type="hidden" name="productId" value={product.id} />
-              <button type="submit" className="text-xs text-zinc-400 underline underline-offset-2">
+              <SubmitButton className="text-xs text-zinc-400 underline underline-offset-2">
                 Remove
-              </button>
+              </SubmitButton>
             </form>
           </div>
         ))}

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createBrowserSupabaseClient } from "@/lib/supabase/browser";
 import type { TutorialAudience } from "@/lib/tutorials";
 import { inputClass, pressableClass, primaryButtonClass } from "@/components/formStyles";
+import { Spinner } from "@/components/Spinner";
 import { TUTORIAL_BUCKET, TUTORIAL_IMAGE_MAX_WIDTH, TUTORIAL_MAX_BYTES, tutorialKindOf, type TutorialSectionData } from "@/lib/tutorialMedia";
 import {
   addMediaAction,
@@ -143,6 +144,11 @@ function SectionCard({ section, index, count, busy, run, upload, uploading, stat
           }}
           className="block w-full text-sm file:mr-3 file:rounded file:border-0 file:bg-black file:px-3 file:py-2 file:text-sm file:font-medium file:text-white dark:file:bg-white dark:file:text-black"
         />
+        {uploading && (
+          <p role="status" className="flex items-center gap-2 text-xs text-zinc-500">
+            <Spinner /> Uploading…
+          </p>
+        )}
         {status.length > 0 && (
           <ul className="space-y-0.5 text-xs text-zinc-600 dark:text-zinc-400">
             {status.map((s, i) => (
@@ -159,6 +165,7 @@ function SectionCard({ section, index, count, busy, run, upload, uploading, stat
 export function TutorialsEditor({ sections, audience }: { sections: TutorialSectionData[]; audience: TutorialAudience }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
+  const [adding, setAdding] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [newTitle, setNewTitle] = useState("");
   const [uploadingId, setUploadingId] = useState<string | null>(null);
@@ -215,20 +222,31 @@ export function TutorialsEditor({ sections, audience }: { sections: TutorialSect
         onSubmit={(e) => {
           e.preventDefault();
           const title = newTitle;
+          setAdding(true);
           run(async () => {
-            const r = await addSectionAction(title, audience);
-            if (!r.error) setNewTitle("");
-            return r;
+            try {
+              const r = await addSectionAction(title, audience);
+              if (!r.error) setNewTitle("");
+              return r;
+            } finally {
+              setAdding(false);
+            }
           });
         }}
       >
         <input value={newTitle} onChange={(e) => setNewTitle(e.target.value)} maxLength={120} placeholder="New header, for example How to fly the Neo 2" className={`${inputClass} min-w-0 flex-1`} />
-        <button type="submit" disabled={busy || !newTitle.trim()} className={`${primaryButtonClass} disabled:opacity-50`}>
+        <button type="submit" disabled={busy || !newTitle.trim()} className={`${primaryButtonClass} flex items-center justify-center gap-2 disabled:opacity-50`}>
+          {adding && <Spinner />}
           Add header
         </button>
       </form>
 
-      {message && <p role="alert" className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-200">{message}</p>}
+      {busy && (
+        <p role="status" className="flex items-center gap-2 text-sm text-zinc-500">
+          <Spinner /> Saving…
+        </p>
+      )}
+      {message &&<p role="alert" className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-200">{message}</p>}
 
       {sections.length === 0 ? (
         <p className="rounded-xl border border-dashed border-zinc-300 p-6 text-center text-sm text-zinc-500 dark:border-zinc-700">No headers yet. Add the first one above, then add photos and videos under it.</p>

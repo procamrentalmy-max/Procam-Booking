@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { primaryButtonClass } from "@/components/formStyles";
 import { forceConfirmBookingAction } from "./actions";
+import { SubmitButton } from "@/components/SubmitButton";
 
 export default async function BookingsPage() {
   const supabase = await createServerSupabaseClient();
@@ -44,9 +45,9 @@ export default async function BookingsPage() {
           {b.status === "PENDING_PAYMENT" && (
             <form action={forceConfirmBookingAction} className="mt-2">
               <input type="hidden" name="id" value={b.id} />
-              <button type="submit" className={primaryButtonClass}>
+              <SubmitButton className={primaryButtonClass}>
                 Force Confirm (bypass Stripe — dev/testing only)
-              </button>
+              </SubmitButton>
             </form>
           )}
         </div>

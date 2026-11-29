@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { inputClass, primaryButtonClass } from "@/components/formStyles";
+import { Spinner } from "@/components/Spinner";
 import { formatMalaysiaTime } from "@/lib/i18n/locale";
 import { dronePhotoSteps } from "@/lib/droneRental/photoSteps";
 import type { ControllerKind } from "@/lib/droneRental/pricingRules";
@@ -183,7 +184,8 @@ export function PickupForm({
 
       {error && <p className="text-center text-sm text-red-600">{error}</p>}
 
-      <button type="button" disabled={!canSubmit || loading} onClick={submit} className={`w-full ${primaryButtonClass} h-12 rounded-full disabled:opacity-50`}>
+      <button type="button" disabled={!canSubmit || loading} onClick={submit} className={`flex w-full items-center justify-center gap-2 ${primaryButtonClass} h-12 rounded-full disabled:opacity-50`}>
+        {loading && <Spinner />}
         {loading ? "Handing over…" : `Confirm handover — hand out ${batteriesCount} ${batteriesCount === 1 ? "battery" : "batteries"}`}
       </button>
       {steps.length > 0 && (

@@ -10,6 +10,7 @@ import { CreateStaffForm } from "../staff/CreateStaffForm";
 import { EditLoginForm } from "../staff/EditLoginForm";
 import { EditShopInfoForm, type ShopInfo } from "../staff/EditShopInfoForm";
 import { MerchantFilter } from "./MerchantFilter";
+import { SubmitButton } from "@/components/SubmitButton";
 
 export const dynamic = "force-dynamic";
 
@@ -100,9 +101,9 @@ export default async function MerchantsPage() {
                   <form action={setStaffActiveAction}>
                     <input type="hidden" name="id" value={s.id} />
                     <input type="hidden" name="active" value={(!s.active).toString()} />
-                    <button type="submit" className={primaryButtonClass}>
+                    <SubmitButton className={primaryButtonClass}>
                       {s.active ? "Deactivate login" : "Reactivate login"}
-                    </button>
+                    </SubmitButton>
                   </form>
                 </div>
               </div>

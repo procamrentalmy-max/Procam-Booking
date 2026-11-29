@@ -1,5 +1,4 @@
 import { Fragment } from "react";
-import Link from "next/link";
 import { getAuthContext } from "@/lib/auth/session";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createServiceRoleClient } from "@/lib/supabase/service";
@@ -14,6 +13,7 @@ import { walkInView } from "@/lib/droneRental/walkIn";
 import { modelProfile } from "@/lib/droneRental/pricingRules";
 import { describeDayHours, parseShopHours } from "@/lib/droneRental/hours";
 import { pressableClass } from "@/components/formStyles";
+import { PendingLink } from "@/components/PendingLink";
 import { PICKUP_GRACE_MINUTES } from "@/lib/droneRental/slots";
 
 const NO_SHOPS = "00000000-0000-0000-0000-000000000000";
@@ -189,18 +189,18 @@ export default async function MerchantHomePage() {
       <IncomingQrPayments items={qrPayments} />
 
       <div className="grid grid-cols-2 gap-2">
-        <Link
+        <PendingLink
           href="/merchant/scan"
           className="flex h-14 items-center justify-center rounded-2xl bg-black text-base font-semibold text-white shadow-sm dark:bg-white dark:text-black"
         >
           Scan QR
-        </Link>
-        <Link
+        </PendingLink>
+        <PendingLink
           href="/merchant/walk-in-qr"
           className="flex h-14 items-center justify-center rounded-2xl bg-black text-base font-semibold text-white shadow-sm dark:bg-white dark:text-black"
         >
           Walk-in QR
-        </Link>
+        </PendingLink>
       </div>
 
       {walkIns.length > 0 && (
@@ -224,12 +224,12 @@ export default async function MerchantHomePage() {
                       {w.drone_model === "GT50" ? "GT50 · " : ""}{w.duration_minutes >= 1440 ? `${w.duration_minutes / 1440} day${w.duration_minutes === 1440 ? "" : "s"}` : `${w.duration_minutes / 60}h`} · {w.batteries_count === 3 ? "3 batteries and a charger" : `${w.batteries_count} ${w.batteries_count === 1 ? "battery" : "batteries"}`}
                     </p>
                   </div>
-                  <Link
+                  <PendingLink
                     href={`/merchant/walk-in/${w.id}`}
                     className={`shrink-0 rounded-xl px-4 py-2.5 text-sm font-semibold ${ready ? "bg-green-600 text-white" : "bg-white text-black dark:bg-zinc-900 dark:text-white"}`}
                   >
                     {ready ? "Review & confirm" : "Open"}
-                  </Link>
+                  </PendingLink>
                 </li>
               );
             })}
@@ -313,12 +313,12 @@ export default async function MerchantHomePage() {
                       Pays the rental fee by QR: check their paid screen and confirm it before the handover.
                     </p>
                   )}
-                  <Link
+                  <PendingLink
                     href={`/merchant/pickup/${b.id}`}
                     className="mt-4 flex h-12 items-center justify-center rounded-xl bg-black text-base font-semibold text-white dark:bg-white dark:text-black"
                   >
                     Hand over
-                  </Link>
+                  </PendingLink>
                   <p className="mt-2 text-xs text-zinc-400">
                     {b.human_id}
                     {b.checked_in_at ? " · Order accepted" : ""}
@@ -377,18 +377,18 @@ export default async function MerchantHomePage() {
                     </p>
                   )}
                   <div className="mt-4 grid grid-cols-[1fr_auto] gap-2">
-                    <Link
+                    <PendingLink
                       href={`/merchant/return/${b.id}`}
                       className="flex h-12 items-center justify-center rounded-xl bg-black text-base font-semibold text-white dark:bg-white dark:text-black"
                     >
                       Return
-                    </Link>
-                    <Link
+                    </PendingLink>
+                    <PendingLink
                       href={`/merchant/battery-swap/${b.id}`}
                       className={`flex h-12 items-center justify-center rounded-xl border px-4 text-sm font-semibold ${pressableClass}`}
                     >
                       Swap battery
-                    </Link>
+                    </PendingLink>
                   </div>
                   <p className="mt-2 text-xs text-zinc-400">
                     {b.human_id}

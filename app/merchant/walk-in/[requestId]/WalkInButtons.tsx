@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { pressableBase, primaryButtonClass } from "@/components/formStyles";
+import { Spinner } from "@/components/Spinner";
 import { confirmWalkInOrderAction, declineWalkInOrderAction } from "./actions";
 
 /**
@@ -37,7 +38,8 @@ export function WalkInButtons({ requestId, droneFree }: { requestId: string; dro
           No drone is free for that long right now. Decline this order, or wait for one to come back.
         </p>
       ) : (
-        <button type="button" disabled={busy !== null} onClick={() => run("confirm")} className={`w-full ${primaryButtonClass} h-14 rounded-2xl text-base disabled:opacity-50`}>
+        <button type="button" disabled={busy !== null} onClick={() => run("confirm")} className={`flex w-full items-center justify-center gap-2 ${primaryButtonClass} h-14 rounded-2xl text-base disabled:opacity-50`}>
+          {busy === "confirm" && <Spinner />}
           {busy === "confirm" ? "Confirming…" : "Confirm order"}
         </button>
       )}
@@ -46,8 +48,9 @@ export function WalkInButtons({ requestId, droneFree }: { requestId: string; dro
         type="button"
         disabled={busy !== null}
         onClick={() => run("decline")}
-        className={`h-11 w-full rounded-xl border text-sm font-semibold text-red-700 disabled:opacity-50 dark:text-red-400 ${pressableBase}`}
+        className={`flex h-11 w-full items-center justify-center gap-2 rounded-xl border text-sm font-semibold text-red-700 disabled:opacity-50 dark:text-red-400 ${pressableBase}`}
       >
+        {busy === "decline" && <Spinner />}
         {busy === "decline" ? "Declining…" : "Decline"}
       </button>
     </div>

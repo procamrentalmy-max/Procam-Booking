@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PendingLink } from "@/components/PendingLink";
 import { PARTNER_SHARE_REFERRED } from "@/lib/droneRental/earnings";
 import { REFERRER_SHARE } from "@/lib/referral";
 import { createServiceRoleClient } from "@/lib/supabase/service";
@@ -105,9 +105,9 @@ export default async function MerchantPickupPage({ params }: { params: Promise<{
         <div className="space-y-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
           <p className="font-semibold">The customer pays the rental fee ({formatMyr(feeQr.amountMyr)}) by QR</p>
           <p>Ask to see the paid screen from their banking app, then confirm it. Hand over the drone only after that.</p>
-          <Link href={`/merchant/qr-payment/${feeQr.id}`} className="flex h-11 items-center justify-center rounded-xl bg-black text-sm font-semibold text-white dark:bg-white dark:text-black">
+          <PendingLink href={`/merchant/qr-payment/${feeQr.id}`} className="flex h-11 items-center justify-center rounded-xl bg-black text-sm font-semibold text-white dark:bg-white dark:text-black">
             Check their QR payment
-          </Link>
+          </PendingLink>
         </div>
       )}
 

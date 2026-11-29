@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PendingLink } from "@/components/PendingLink";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { countryName, devicesByCountry } from "@/lib/droneFunnel";
 
@@ -76,13 +76,13 @@ export default async function LocationTrafficPage({ searchParams }: { searchPara
 
       <div className="flex flex-wrap gap-2">
         {RANGES.map((r) => (
-          <Link
+          <PendingLink
             key={r.key}
             href={`/admin/drone-rental/locations?range=${r.key}`}
             className={`rounded-full border px-3 py-1.5 text-sm ${r.key === range.key ? "border-black bg-black text-white dark:border-white dark:bg-white dark:text-black" : "border-zinc-300 dark:border-zinc-700"}`}
           >
             {r.label}
-          </Link>
+          </PendingLink>
         ))}
       </div>
 

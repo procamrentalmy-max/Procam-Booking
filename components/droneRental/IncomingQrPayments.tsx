@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PendingLink } from "@/components/PendingLink";
 import { formatMyr } from "@/lib/droneRental/pricingRules";
 import { describeQrPayment } from "@/lib/droneRental/qrPaymentLabel";
 import type { IncomingQrPayment } from "@/lib/droneRental/qrPayments";
@@ -15,7 +15,7 @@ export function IncomingQrPayments({ items }: { items: IncomingQrPayment[] }) {
       {items.map((p) => {
         const confirmedSwap = p.status === "CONFIRMED";
         return (
-          <Link
+          <PendingLink
             key={p.id}
             href={confirmedSwap ? `/merchant/battery-swap/${p.bookingId}?shop=${p.shopId}` : `/merchant/qr-payment/${p.id}`}
             className={`flex items-center gap-3 rounded-2xl border-2 p-4 shadow-sm ${
@@ -38,7 +38,7 @@ export function IncomingQrPayments({ items }: { items: IncomingQrPayment[] }) {
             <span aria-hidden className="text-lg text-zinc-500">
               →
             </span>
-          </Link>
+          </PendingLink>
         );
       })}
     </section>

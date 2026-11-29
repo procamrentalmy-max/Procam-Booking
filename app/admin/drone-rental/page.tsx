@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PendingLink } from "@/components/PendingLink";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { inputClass } from "@/components/formStyles";
 import { ENABLED_DRONE_MODELS, CONTROLLER_PROFILES, DRONE_MODEL_PROFILES, modelProfile } from "@/lib/droneRental/pricingRules";
@@ -61,13 +61,13 @@ export default async function FleetPage() {
         </p>
         <p className="text-xs text-zinc-500">
           Each location&apos;s own details (name, address, map, hours, opening it to customers) are under{" "}
-          <Link href="/admin/merchants" className="underline underline-offset-2">
+          <PendingLink href="/admin/merchants" className="underline underline-offset-2">
             Merchants
-          </Link>
+          </PendingLink>
           . How much each battery has been used is on{" "}
-          <Link href="/admin/drone-rental/batteries" className="underline underline-offset-2">
+          <PendingLink href="/admin/drone-rental/batteries" className="underline underline-offset-2">
             Drone Batteries
-          </Link>
+          </PendingLink>
           .
         </p>
       </div>

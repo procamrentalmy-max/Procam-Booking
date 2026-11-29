@@ -6,6 +6,7 @@ import { setStaffActiveAction, updateWorkerLockersAction } from "./actions";
 import { CreateStaffForm } from "./CreateStaffForm";
 import { EditLoginForm } from "./EditLoginForm";
 import { HOTEL_LOCKERS_ENABLED } from "@/lib/features";
+import { SubmitButton } from "@/components/SubmitButton";
 
 export default async function StaffAdminPage() {
   const supabase = await createServerSupabaseClient();
@@ -76,9 +77,9 @@ export default async function StaffAdminPage() {
                   >
                     {s.active ? "Active" : "Deactivated"}
                   </span>
-                  <button type="submit" className={primaryButtonClass}>
+                  <SubmitButton className={primaryButtonClass}>
                     {s.active ? "Deactivate" : "Reactivate"}
-                  </button>
+                  </SubmitButton>
                 </form>
               </div>
 
@@ -123,9 +124,9 @@ export default async function StaffAdminPage() {
                         None checked = covers every locker (default). Check specific lockers to limit their route to
                         just those.
                       </p>
-                      <button type="submit" className={primaryButtonClass}>
+                      <SubmitButton className={primaryButtonClass}>
                         Save Lockers
-                      </button>
+                      </SubmitButton>
                     </form>
                   </details>
                 );

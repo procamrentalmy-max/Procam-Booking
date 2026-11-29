@@ -1,6 +1,7 @@
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { inputClass, primaryButtonClass } from "@/components/formStyles";
 import { createBatteryAction, updateBatteryAction } from "./actions";
+import { SubmitButton } from "@/components/SubmitButton";
 
 const BATTERY_STATUSES = ["CHARGED", "DEPLOYED", "CHARGING", "MAINTENANCE", "LOST", "RETIRED"] as const;
 
@@ -26,9 +27,9 @@ export default async function BatteriesPage() {
               </option>
             ))}
           </select>
-          <button type="submit" className={primaryButtonClass}>
+          <SubmitButton className={primaryButtonClass}>
             Add Battery
-          </button>
+          </SubmitButton>
         </form>
       </section>
 
@@ -56,9 +57,9 @@ export default async function BatteriesPage() {
                 </option>
               ))}
             </select>
-            <button type="submit" className={primaryButtonClass}>
+            <SubmitButton className={primaryButtonClass}>
               Save
-            </button>
+            </SubmitButton>
             <span className="text-xs text-zinc-400">
               {battery.partner_id ? partnerName.get(battery.partner_id) : "—"}
             </span>

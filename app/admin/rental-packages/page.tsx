@@ -3,6 +3,7 @@ import { inputClass, primaryButtonClass, dangerButtonClass } from "@/components/
 import { ConfirmSubmitButton } from "@/components/ConfirmSubmitButton";
 import { EditModeProvider, DeleteGate } from "@/components/EditMode";
 import { createRentalPackageAction, updateRentalPackageAction, deleteRentalPackageAction } from "./actions";
+import { SubmitButton } from "@/components/SubmitButton";
 
 export default async function RentalPackagesPage() {
   const supabase = await createServerSupabaseClient();
@@ -39,9 +40,9 @@ export default async function RentalPackagesPage() {
             min={0}
             className={inputClass}
           />
-          <button type="submit" className={`${primaryButtonClass} col-span-2 sm:col-span-6`}>
+          <SubmitButton className={`${primaryButtonClass} col-span-2 sm:col-span-6`}>
             Create Package
-          </button>
+          </SubmitButton>
         </form>
       </section>
 
@@ -104,9 +105,9 @@ export default async function RentalPackagesPage() {
                   <label className="flex items-center gap-1 text-sm">
                     <input type="checkbox" name="active" defaultChecked={pkg.active} /> Active
                   </label>
-                  <button type="submit" className={primaryButtonClass}>
+                  <SubmitButton className={primaryButtonClass}>
                     Save
-                  </button>
+                  </SubmitButton>
                 </div>
                 <p className="col-span-2 text-xs text-zinc-400 sm:col-span-7">
                   {productName.get(pkg.product_id) ?? "Unknown product"}

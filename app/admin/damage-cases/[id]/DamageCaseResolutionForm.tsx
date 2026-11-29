@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { inputClass, primaryButtonClass } from "@/components/formStyles";
+import { Spinner } from "@/components/Spinner";
 import { resolveDamageCaseAction } from "./actions";
 
 type DepositActionChoice = "NONE" | "PARTIALLY_CAPTURED" | "CAPTURED";
@@ -112,8 +113,9 @@ export function DamageCaseResolutionForm({
       <button
         onClick={handleSubmit}
         disabled={loading || !resolutionNotes.trim()}
-        className={`${primaryButtonClass} w-full disabled:opacity-50`}
+        className={`${primaryButtonClass} flex w-full items-center justify-center gap-2 disabled:opacity-50`}
       >
+        {loading && <Spinner />}
         {loading ? "Resolving…" : "Resolve Damage Case"}
       </button>
     </section>

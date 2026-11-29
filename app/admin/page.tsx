@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PendingLink } from "@/components/PendingLink";
 import { HOTEL_LOCKERS_ENABLED } from "@/lib/features";
 
 type Section = { href: string; label: string; note: string };
@@ -71,14 +71,14 @@ export default function AdminHome() {
           <h2 className="mb-2 text-xs font-medium uppercase tracking-wide text-zinc-500">{group.title}</h2>
           <div className="grid gap-3 sm:grid-cols-2">
             {group.sections.map((s) => (
-              <Link
+              <PendingLink
                 key={s.href}
                 href={s.href}
                 className="rounded-xl border border-zinc-200 p-4 hover:border-zinc-400 dark:border-zinc-800 dark:hover:border-zinc-600"
               >
                 <p className="font-medium text-black dark:text-zinc-50">{s.label}</p>
                 <p className="text-sm text-zinc-500">{s.note}</p>
-              </Link>
+              </PendingLink>
             ))}
           </div>
         </section>

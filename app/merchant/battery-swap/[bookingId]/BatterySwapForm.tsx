@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { primaryButtonClass } from "@/components/formStyles";
+import { Spinner } from "@/components/Spinner";
 import { PayMethodChoice } from "@/components/droneRental/PayMethodChoice";
 import type { DrPaidBy } from "@/lib/db/types";
 import { BatteryPicker, useBatteryPicks, type BatteryOption } from "@/components/droneRental/BatteryPicker";
@@ -100,7 +101,8 @@ export function BatterySwapForm({
       {payMethod === "CASH" && count > 0 && <p className="text-center text-sm font-semibold text-amber-700 dark:text-amber-400">Take {formatMyr(fee)} in cash before you hand over the batteries.</p>}
 
       {error && <p className="text-center text-sm text-red-600">{error}</p>}
-      <button type="button" disabled={loading || !ready || (!!paidByQr && count !== paidByQr.count)} onClick={submit} className={`w-full ${primaryButtonClass} h-12 rounded-full disabled:opacity-50`}>
+      <button type="button" disabled={loading || !ready || (!!paidByQr && count !== paidByQr.count)} onClick={submit} className={`flex w-full items-center justify-center gap-2 ${primaryButtonClass} h-12 rounded-full disabled:opacity-50`}>
+        {loading && <Spinner />}
         {loading
           ? `Saving ${formatMyr(fee)}…`
           : count === 0

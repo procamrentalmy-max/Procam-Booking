@@ -3,6 +3,7 @@ import { generateQrDataUrl } from "@/lib/qr";
 import { partnerLandingUrl } from "@/lib/urls";
 import { inputClass, primaryButtonClass } from "@/components/formStyles";
 import { createPartnerAction, updatePartnerAction } from "./actions";
+import { SubmitButton } from "@/components/SubmitButton";
 
 export default async function PartnersPage() {
   const supabase = await createServerSupabaseClient();
@@ -40,9 +41,9 @@ export default async function PartnersPage() {
             placeholder="Google Maps link (optional)"
             className={`${inputClass} sm:col-span-2`}
           />
-          <button type="submit" className={`${primaryButtonClass} sm:col-span-2`}>
+          <SubmitButton className={`${primaryButtonClass} sm:col-span-2`}>
             Create Partner
-          </button>
+          </SubmitButton>
         </form>
       </section>
 
@@ -111,9 +112,9 @@ export default async function PartnersPage() {
                 />
                 Complimentary photo prints
               </label>
-              <button type="submit" className={primaryButtonClass}>
+              <SubmitButton className={primaryButtonClass}>
                 Save
-              </button>
+              </SubmitButton>
             </form>
           </div>
         ))}

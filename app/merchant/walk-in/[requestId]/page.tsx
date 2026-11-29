@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PendingLink } from "@/components/PendingLink";
 import { getAuthContext } from "@/lib/auth/session";
 import { createServiceRoleClient } from "@/lib/supabase/service";
 import { canAccessShop } from "@/lib/droneRental/access";
@@ -112,12 +112,12 @@ export default async function WalkInPage({ params }: { params: Promise<{ request
               {request.customer_name} · {booking.human_id}
             </p>
           </Card>
-          <Link
+          <PendingLink
             href={`/merchant/pickup/${request.booking_id}`}
             className="flex h-14 items-center justify-center rounded-2xl bg-black text-base font-semibold text-white dark:bg-white dark:text-black"
           >
             Hand over the drone
-          </Link>
+          </PendingLink>
         </>
       )}
 

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PendingLink } from "@/components/PendingLink";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { formatMalaysiaTime } from "@/lib/i18n/locale";
 import { formatMyr } from "@/lib/droneRental/pricingRules";
@@ -93,7 +93,7 @@ export default async function DroneBookingsPage() {
         <Stat label={`Flyer commission (${Math.round(REFERRER_SHARE * 100)}%) this month`} value={formatMyr(Math.round(flyerCommissionThisMonth * 100) / 100)} />
       </section>
 
-      <Link
+      <PendingLink
         href="/admin/drone-rental/damage"
         className="flex min-h-12 items-center justify-between rounded-xl border border-zinc-200 p-4 hover:border-zinc-400 dark:border-zinc-800 dark:hover:border-zinc-600"
       >
@@ -102,7 +102,7 @@ export default async function DroneBookingsPage() {
           <span className="block text-sm text-zinc-500">Type the amount to keep for each damaged item and capture it from the deposit</span>
         </span>
         <span aria-hidden className="text-zinc-400">→</span>
-      </Link>
+      </PendingLink>
 
       <section>
         <h2 className="mb-2 text-xs font-medium uppercase tracking-wide text-zinc-500">Latest bookings</h2>

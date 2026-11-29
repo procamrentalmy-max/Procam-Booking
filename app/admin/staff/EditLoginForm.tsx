@@ -2,6 +2,7 @@
 
 import { useState, useTransition, type FormEvent } from "react";
 import { inputClass, primaryButtonClass } from "@/components/formStyles";
+import { Spinner } from "@/components/Spinner";
 import { updateStaffCredentialsAction } from "./actions";
 
 export function EditLoginForm({
@@ -73,7 +74,8 @@ export function EditLoginForm({
           onChange={(e) => setPassword(e.target.value)}
           className={inputClass}
         />
-        <button type="submit" disabled={isPending} className={`${primaryButtonClass} disabled:opacity-50`}>
+        <button type="submit" disabled={isPending} className={`${primaryButtonClass} flex items-center justify-center gap-2 disabled:opacity-50`}>
+          {isPending && <Spinner />}
           {isPending ? "Saving…" : "Save Login"}
         </button>
       </form>

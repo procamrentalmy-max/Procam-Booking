@@ -1,5 +1,5 @@
 import { RAIN_REFUND_PROVIDER, netRentalFeeMyr } from "@/lib/droneRental/rainRefundRules";
-import Link from "next/link";
+import { PendingLink } from "@/components/PendingLink";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { MAX_RENTAL_HOURS, MIN_RENTAL_HOURS, controllerLabel, hourlyRateFor, isDailyBooking, modelProfile, storedController } from "@/lib/droneRental/pricingRules";
 import { BarChart, DonutChart, Heatmap } from "../../sales/charts";
@@ -232,7 +232,7 @@ export default async function DroneSalesPage({ searchParams }: { searchParams: P
         </p>
         <div className="flex flex-wrap gap-2">
           {RANGES.map((r) => (
-            <Link
+            <PendingLink
               key={r.key}
               href={`/admin/drone-rental/sales?range=${r.key}`}
               className={`inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-medium ${
@@ -240,7 +240,7 @@ export default async function DroneSalesPage({ searchParams }: { searchParams: P
               }`}
             >
               {r.label}
-            </Link>
+            </PendingLink>
           ))}
         </div>
       </div>

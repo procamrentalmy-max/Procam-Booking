@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { dronePhotoSteps } from "@/lib/droneRental/photoSteps";
 import { PhotoStepPage, StepTitle } from "@/components/droneRental/PhotoStepPage";
 import { inputClass, pressableClass, primaryButtonClass } from "@/components/formStyles";
+import { Spinner } from "@/components/Spinner";
 import {
   DRONE_MODEL_PROFILES,
   computeDepositCapture,
@@ -286,7 +287,8 @@ export function ReturnForm({
 
       {error && <p className="text-center text-sm text-red-600">{error}</p>}
 
-      <button type="button" disabled={!canSubmit} onClick={submit} className={`w-full ${primaryButtonClass} h-12 rounded-full disabled:opacity-50`}>
+      <button type="button" disabled={!canSubmit} onClick={submit} className={`flex w-full items-center justify-center gap-2 ${primaryButtonClass} h-12 rounded-full disabled:opacity-50`}>
+        {loading && <Spinner />}
         {loading
           ? "Completing…"
           : !capture

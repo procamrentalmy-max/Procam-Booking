@@ -4,6 +4,7 @@ import { inputClass, primaryButtonClass, dangerButtonClass } from "@/components/
 import { ConfirmSubmitButton } from "@/components/ConfirmSubmitButton";
 import { EditModeProvider, DeleteGate } from "@/components/EditMode";
 import { createAssetAction, updateAssetAction, transitionAssetAction, deleteAssetAction } from "./actions";
+import { SubmitButton } from "@/components/SubmitButton";
 
 export default async function RentalAssetsPage() {
   const supabase = await createServerSupabaseClient();
@@ -40,9 +41,9 @@ export default async function RentalAssetsPage() {
               </option>
             ))}
           </select>
-          <button type="submit" className={primaryButtonClass}>
+          <SubmitButton className={primaryButtonClass}>
             Add Asset
-          </button>
+          </SubmitButton>
         </form>
       </section>
 
@@ -80,9 +81,9 @@ export default async function RentalAssetsPage() {
                       </option>
                     ))}
                   </select>
-                  <button type="submit" className={primaryButtonClass}>
+                  <SubmitButton className={primaryButtonClass}>
                     Change Status
-                  </button>
+                  </SubmitButton>
                 </form>
 
                 <form
@@ -100,9 +101,9 @@ export default async function RentalAssetsPage() {
                     ))}
                   </select>
                   <input name="notes" placeholder="Notes" defaultValue={asset.notes ?? ""} className={inputClass} />
-                  <button type="submit" className={primaryButtonClass}>
+                  <SubmitButton className={primaryButtonClass}>
                     Save
-                  </button>
+                  </SubmitButton>
                 </form>
 
                 <DeleteGate>
