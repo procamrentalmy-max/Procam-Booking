@@ -19,7 +19,6 @@ import { devBypassDronePaymentAction, devBypassCashChoiceAction } from "./action
 import { pressableClass } from "@/components/formStyles";
 import { getPayQrUrl } from "@/lib/branding";
 import { SaveQrButton } from "@/components/droneRental/SaveQrButton";
-import { DepositHoldNote } from "@/components/droneRental/DepositHoldNote";
 import { FlightTips } from "@/components/droneRental/FlightTips";
 import { getFlightTipUrls } from "@/lib/branding";
 import { createQrPayment, reserveOnlineQrBookingAndOpenFee } from "@/lib/droneRental/qrPayments";
@@ -169,12 +168,7 @@ export default async function DroneBookingPayPage({
           <span className="text-zinc-500">{cashChosen || payingCash ? t.pay.feeCash : qrChosen || payingQr ? t.pay.feeQr : t.pay.feeNow}</span>
           <span className="font-semibold">{formatMyr(booking.rental_fee_myr)}</span>
         </div>
-        <div className="flex justify-between gap-4">
-          <span className="text-zinc-500">{t.pay.depositRow}</span>
-          <span className="font-medium">{formatMyr(booking.deposit_myr)}</span>
-        </div>
       </div>
-      <DepositHoldNote depositMyr={Number(booking.deposit_myr)} locale={locale} />
       <p className="rounded-lg border border-amber-300 bg-amber-50 p-2 text-xs leading-snug text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">{t.common.damageWarning}</p>
       <p className="-mt-2 text-xs text-zinc-400">
         <AgreeLine locale={locale} />
@@ -242,9 +236,9 @@ export default async function DroneBookingPayPage({
               <CashCardForm clientSecret={clientSecret} returnUrl={cashReturnUrl} locale={locale} qr={payingQr} />
             ) : (
               booking.source === "ONLINE" ? (
-                <SlotCheckedPayment token={token} shopId={booking.shop_id} clientSecret={clientSecret} returnUrl={returnUrl} locale={locale} buttonLabel={t.pay.payAndHold(formatMyr(booking.rental_fee_myr), formatMyr(booking.deposit_myr))} />
+                <SlotCheckedPayment token={token} shopId={booking.shop_id} clientSecret={clientSecret} returnUrl={returnUrl} locale={locale} buttonLabel={t.pay.payAndHold(formatMyr(booking.rental_fee_myr))} />
               ) : (
-                <PaymentForm clientSecret={clientSecret} returnUrl={returnUrl} locale={locale} buttonLabel={t.pay.payAndHold(formatMyr(booking.rental_fee_myr), formatMyr(booking.deposit_myr))} />
+                <PaymentForm clientSecret={clientSecret} returnUrl={returnUrl} locale={locale} buttonLabel={t.pay.payAndHold(formatMyr(booking.rental_fee_myr))} />
               )
             )
           ) : (

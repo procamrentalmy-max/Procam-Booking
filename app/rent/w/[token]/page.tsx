@@ -1,8 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { createServiceRoleClient } from "@/lib/supabase/service";
-import { getWalkInRequestByToken, requestController, requestIdChecked, viewOf } from "@/lib/droneRental/walkInRequests";
-import { controllerLabel, depositMyrFor, formatMyr, modelProfile, rentalFeeMyr } from "@/lib/droneRental/pricingRules";
-import { DepositHoldNote } from "@/components/droneRental/DepositHoldNote";
+import { getWalkInRequestByToken, requestController, viewOf } from "@/lib/droneRental/walkInRequests";
+import { controllerLabel, formatMyr, modelProfile, rentalFeeMyr } from "@/lib/droneRental/pricingRules";
 import { AutoRefresh } from "@/components/droneRental/AutoRefresh";
 import { getLocale } from "@/lib/i18n/getLocale";
 import { droneText } from "@/lib/i18n/drone";
@@ -30,7 +29,6 @@ export default async function WalkInCustomerPage({ params }: { params: Promise<{
   const locale = await getLocale();
   const t = droneText(locale);
   const request = await getWalkInRequestByToken(token);
-  const idChecked = request ? await requestIdChecked(request) : false;
   if (!request) notFound();
 
   const view = viewOf(request);
@@ -75,12 +73,7 @@ export default async function WalkInCustomerPage({ params }: { params: Promise<{
           <span className="text-zinc-500">{t.common.rentalFee}</span>
           <span className="font-semibold">{formatMyr(rentalFeeMyr(request.duration_minutes, batteries, request.drone_model, controller))}</span>
         </div>
-        <div className="flex justify-between gap-4">
-          <span className="text-zinc-500">{t.common.depositHold}</span>
-          <span className="font-medium">{formatMyr(depositMyrFor(request.drone_model, controller, idChecked))}</span>
-        </div>
       </div>
-      <DepositHoldNote depositMyr={depositMyrFor(request.drone_model, controller, idChecked)} locale={locale} />
       <p className="rounded-lg border border-amber-300 bg-amber-50 p-2 text-xs leading-snug text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">{t.common.damageWarning}</p>
 
       {view === "SUBMITTED" && (

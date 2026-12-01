@@ -1,7 +1,6 @@
 "use client";
 
 import { PendingLink } from "@/components/PendingLink";
-import { HOME_PRICE_SHOWS_DEPOSIT } from "@/lib/features";
 import { packageQuery } from "@/lib/droneRental/packagePreset";
 import {
   DRONE_MODEL_PROFILES,
@@ -11,7 +10,6 @@ import {
   DEFAULT_BATTERIES,
   controllerLabel,
   dailyBreakdown,
-  depositMyrFor,
   isDailyMinutes,
   rentalDays,
   rentalFeeMyr,
@@ -68,13 +66,10 @@ export function PackagePicker({ locale, pictures, text, tables }: { locale: Loca
             </p>
             <ComboCard
               onDark
-              locale={locale}
               pictureUrl={pictures[comboKey(model, controller, byDay ? DAILY_BATTERIES : (batteries ?? DEFAULT_BATTERIES))]}
-              depositMyr={depositMyrFor(model, controller)}
-              showDeposit={HOME_PRICE_SHOWS_DEPOSIT}
               alt={`${DRONE_MODEL_PROFILES[model].shortName}, ${controllerName(model, controller)}`}
             />
-            <TotalSummary onDark locale={locale} breakdown={dailyBreakdown(minutes, model, controller)} totalMyr={rentalFeeMyr(minutes, batteries ?? DEFAULT_BATTERIES, model, controller)} depositMyr={depositMyrFor(model, controller)} verifiedDepositMyr={depositMyrFor(model, controller, true)} showDeposit={HOME_PRICE_SHOWS_DEPOSIT} />
+            <TotalSummary onDark locale={locale} breakdown={dailyBreakdown(minutes, model, controller)} totalMyr={rentalFeeMyr(minutes, batteries ?? DEFAULT_BATTERIES, model, controller)} showWarning={false} />
             <PendingLink
               href={`/rent?${packageQuery({ model, controller, batteries: batteries ?? DEFAULT_BATTERIES, minutes })}`}
               className="inline-flex h-12 w-full items-center justify-center rounded-full bg-white px-7 text-sm font-semibold text-black transition hover:bg-zinc-200"

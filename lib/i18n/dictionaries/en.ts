@@ -35,7 +35,7 @@ export const en = {
     },
     compare: {
       title: "DJI Neo or DJI Neo 2",
-      sub: "Two drones, same shops. These prices are for flying from your own phone; a controller adds to them (see below). The deposit is only a card hold: it is never deducted from your bank account.",
+      sub: "Two drones, same shops. These prices are for flying from your own phone; a controller adds to them (see below).",
       neo: "DJI Neo",
       neo2: "DJI Neo 2",
       priceGroup: "Price",
@@ -47,7 +47,6 @@ export const en = {
         swap1: "Swap 1 battery at the shop",
         swap2: "Swap 2 batteries at the shop",
         late: "Late return / hour",
-        deposit: "Deposit, held on the card",
       },
       specs: [
         { label: "Weight", neo: "135 g", neo2: "151 g" },
@@ -65,7 +64,7 @@ export const en = {
     },
     fly: {
       title: "Phone, controller or goggles",
-      sub: "Pick how you fly when you book. The extras are added to the drone's price and deposit.",
+      sub: "Pick how you fly when you book. The extras are added to the drone's price.",
       option: "Option",
       phone: "Phone only",
       rc: "Controller (RC-N3)",
@@ -73,7 +72,6 @@ export const en = {
       priceGroup: "Price",
       getGroup: "What you get",
       extraHour: "Extra per hour",
-      extraDeposit: "Extra deposit",
       needsPhone: "Needs your phone",
       rows: [
         { label: "Control range, Neo", phone: "30 m", rc: "800 m", goggles: "800 m" },
@@ -90,8 +88,7 @@ export const en = {
     kitPoints: [
       "**Swap** used batteries for **fully charged** ones at the shop.",
       "Returning late costs the **hourly rate** for **each hour**.",
-      "The **deposit is only a hold**, never deducted from your bank account, and it is **released** when everything comes back in **good condition**.",
-      "If anything is **damaged**, the **repair cost is deducted** from your deposit and the **repair invoice is sent** to you.",
+      "If the drone is **lost or damaged**, your **bound card will be charged** for it.",
     ],
     terms: "Terms",
     refunds: "Refunds",

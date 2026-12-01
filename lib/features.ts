@@ -39,14 +39,12 @@ export function lockerGate(pathname: string): "pass" | "paused" | "admin-home" |
  * walk-in forms a customer can tick "Verify identity" and then only 40% of the deposit is held on their card; without it the full deposit is held and
  * nothing is sent to Didit. The check costs RM1.30 and is counted in the shop's earnings only on the bookings that did it. Switched off: the choice does
  * not appear, every booking holds the full deposit, and the legal pages and FAQ say the staff check the photo ID at collection.
+ *
+ * Off since 2026-12-01: customers are no longer told about a deposit, a hold or an amount (they read only "if the drone is lost or damaged, your bound
+ * card will be charged for it"), so there is nothing left to offer a smaller one against. Setting this back to true brings the choice back, but it needs
+ * wording that does not name the deposit.
  */
-export const DRONE_ID_CHECK_ENABLED = true;
-
-/**
- * Whether the price picker on the home page (Check the price) shows the deposit: under the picture, in the total, the green hold note, the Verify identity
- * line and the damage warning. Off, the home page shows the price only and the deposit first appears on the booking page. Setting this to true brings it back.
- */
-export const HOME_PRICE_SHOWS_DEPOSIT = false;
+export const DRONE_ID_CHECK_ENABLED = false;
 
 /**
  * Renting by the day (1 to 3 days, 3 batteries and a charger included). Switched off: customers can only choose hours, on the home page, the booking page and

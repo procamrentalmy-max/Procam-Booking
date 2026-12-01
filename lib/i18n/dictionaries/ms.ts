@@ -37,7 +37,7 @@ export const ms: Dictionary = {
     },
     compare: {
       title: "DJI Neo atau DJI Neo 2",
-      sub: "Dua dron, kedai yang sama. Harga ini untuk menerbangkan dari telefon anda sendiri; alat kawalan menambah harga (lihat di bawah). Deposit hanyalah tahanan kad: ia tidak pernah ditolak daripada akaun bank anda.",
+      sub: "Dua dron, kedai yang sama. Harga ini untuk menerbangkan dari telefon anda sendiri; alat kawalan menambah harga (lihat di bawah).",
       neo: "DJI Neo",
       neo2: "DJI Neo 2",
       priceGroup: "Harga",
@@ -49,7 +49,6 @@ export const ms: Dictionary = {
         swap1: "Tukar 1 bateri di kedai",
         swap2: "Tukar 2 bateri di kedai",
         late: "Pemulangan lewat / jam",
-        deposit: "Deposit, ditahan pada kad",
       },
       specs: [
         { label: "Berat", neo: "135 g", neo2: "151 g" },
@@ -67,7 +66,7 @@ export const ms: Dictionary = {
     },
     fly: {
       title: "Telefon, alat kawalan atau gogal",
-      sub: "Anda pilih cara terbang semasa menempah. Harga dan deposit ditambah pada harga dron, apa-apa dron yang anda pilih.",
+      sub: "Anda pilih cara terbang semasa menempah. Harga tambahan ditambah pada harga dron, apa-apa dron yang anda pilih.",
       option: "Pilihan",
       phone: "Telefon sahaja",
       rc: "Alat kawalan (RC-N3)",
@@ -75,7 +74,6 @@ export const ms: Dictionary = {
       priceGroup: "Harga",
       getGroup: "Apa yang anda dapat",
       extraHour: "Tambahan setiap jam",
-      extraDeposit: "Tambahan deposit",
       needsPhone: "Perlukan telefon anda",
       rows: [
         { label: "Jarak kawalan, Neo", phone: "30 m", rc: "800 m", goggles: "800 m" },
@@ -92,8 +90,7 @@ export const ms: Dictionary = {
     kitPoints: [
       "**Tukar** bateri yang telah digunakan dengan yang **dicas penuh** di kedai.",
       "Pemulangan lewat dikenakan **kadar sejam** bagi **setiap jam**.",
-      "**Deposit hanyalah tahanan**, tidak pernah ditolak daripada akaun bank anda, dan **dilepaskan** apabila semuanya dipulangkan dalam **keadaan baik**.",
-      "Jika berlaku **kerosakan**, **kos pembaikan ditolak** daripada deposit anda dan **invois pembaikan dihantar** kepada anda.",
+      "Jika dron **hilang atau rosak**, **kad anda yang terikat akan dikenakan caj** untuknya.",
     ],
     terms: "Terma",
     refunds: "Bayaran balik",

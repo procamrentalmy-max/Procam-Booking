@@ -28,7 +28,6 @@ import {
   comboKey,
   controllerLabel,
   dailyBreakdown,
-  depositMyrFor,
   effectiveController,
   formatMyr,
   includesController,
@@ -45,7 +44,6 @@ import { useDroneKyc } from "@/components/droneRental/useDroneKyc";
 import { IdCheckOption } from "@/components/droneRental/IdCheckOption";
 import { EmailField, PhoneField } from "@/components/droneRental/ContactFields";
 import { DRONE_ID_CHECK_ENABLED } from "@/lib/features";
-import { DepositHoldNote } from "@/components/droneRental/DepositHoldNote";
 
 const DAYS_AHEAD = 7;
 
@@ -178,11 +176,9 @@ export function DroneBookingWizard({
   const nowShown = !!walkInCode && Object.keys(nowOptions).length > 0;
   const nowAvailable = nowShown && (nowOptions[model]?.[controller] ?? []).includes(durationMinutes);
   const nowChosen = wantsNow && nowAvailable;
-  // Verify identity: only 40% of the deposit is held (the choice shows only while the ID check is switched on).
+  // Verify identity (the choice shows only while the ID check is switched on, see lib/features.ts).
   const [idCheck, setIdCheck] = useState(false);
   const idChecked = DRONE_ID_CHECK_ENABLED && idCheck;
-  const fullDeposit = depositMyrFor(model, controller);
-  const deposit = depositMyrFor(model, controller, idChecked);
   const rentalFee = rentalFeeMyr(durationMinutes, batteries, model, controller);
   const breakdown = dailyBreakdown(durationMinutes, model, controller);
   /** "Phone only" in the visitor's language, or the controller's own name (a product name, never translated). */
@@ -345,16 +341,14 @@ export function DroneBookingWizard({
         <LengthChoice locale={locale} minutes={durationMinutes} model={model} controller={controller} onChange={setDurationMinutes} />
 
         <ComboCard
-          locale={locale}
           pictureUrl={pictures[comboKey(model, controller, byDay ? DAILY_BATTERIES : batteries)]}
-          depositMyr={deposit}
           alt={`${profile.shortName}, ${controllerName(controller)}${byDay ? "" : `, ${t.common.batteries(batteries)}`}`}
         />
 
         {!byDay && <BatteryChoice locale={locale} model={model} value={batteries} onChange={setBatteries} />}
 
-        <TotalSummary locale={locale} totalMyr={rentalFee} depositMyr={deposit} breakdown={breakdown} />
-        <IdCheckOption locale={locale} checked={idCheck} onChange={setIdCheck} fullMyr={fullDeposit} reducedMyr={depositMyrFor(model, controller, true)} />
+        <TotalSummary locale={locale} totalMyr={rentalFee} breakdown={breakdown} />
+        <IdCheckOption locale={locale} checked={idCheck} onChange={setIdCheck} />
 
         {canBook && (
           <button
@@ -528,12 +522,7 @@ export function DroneBookingWizard({
             <span className="text-zinc-500">{t.wizard.payNow}</span>
             <span className="font-medium">{formatMyr(rentalFee)}</span>
           </div>
-          <div className="flex justify-between gap-4">
-            <span className="text-zinc-500">{t.common.depositHold}</span>
-            <span className="font-medium">{formatMyr(deposit)}</span>
-          </div>
-          <DepositHoldNote depositMyr={deposit} locale={locale} />
-          <IdCheckOption locale={locale} checked={idCheck} onChange={setIdCheck} fullMyr={fullDeposit} reducedMyr={depositMyrFor(model, controller, true)} />
+          <IdCheckOption locale={locale} checked={idCheck} onChange={setIdCheck} />
           <p className="rounded-lg border border-amber-300 bg-amber-50 p-2 text-xs leading-snug text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">{t.common.damageWarning}</p>
         </div>
       )}

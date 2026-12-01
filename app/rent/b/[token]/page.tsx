@@ -12,7 +12,6 @@ import { SlotTakenDialog } from "@/components/droneRental/SlotTakenDialog";
 import { durationLabel, droneText } from "@/lib/i18n/drone";
 import { getLocale } from "@/lib/i18n/getLocale";
 import { DepositConfirm } from "@/components/droneRental/DepositConfirm";
-import { DepositHoldNote } from "@/components/droneRental/DepositHoldNote";
 import { finishCardBooking, finishDepositConfirmation, needsDepositConfirmation } from "@/lib/droneRental/payment";
 import { rainRefundedMyr } from "@/lib/droneRental/rainRefundRules";
 import { createQrPayment } from "@/lib/droneRental/qrPayments";
@@ -144,7 +143,7 @@ export default async function DroneBookingDashboardPage({ params, searchParams }
         </div>
       )}
 
-      {depositNeeded && <DepositConfirm locale={locale} token={token} depositLabel={formatMyr(booking.deposit_myr)} returnUrl={`${process.env.NEXT_PUBLIC_APP_URL}/rent/b/${token}`} />}
+      {depositNeeded && <DepositConfirm locale={locale} token={token} returnUrl={`${process.env.NEXT_PUBLIC_APP_URL}/rent/b/${token}`} />}
 
       {feeQrUrl && (
         <div className="space-y-3">
@@ -212,9 +211,7 @@ export default async function DroneBookingDashboardPage({ params, searchParams }
           </>
         )}
         <Row label={t.common.rentalFee} value={formatMyr(booking.rental_fee_myr)} />
-        <Row label={t.booking.depositRefundable} value={formatMyr(booking.deposit_myr)} />
       </div>
-      <DepositHoldNote depositMyr={Number(booking.deposit_myr)} locale={locale} />
       <p className="rounded-lg border border-amber-300 bg-amber-50 p-2 text-xs leading-snug text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">{t.common.damageWarning}</p>
 
       <FaqLink locale={locale} />

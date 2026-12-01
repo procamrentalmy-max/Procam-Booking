@@ -7,7 +7,7 @@ import { droneText } from "@/lib/i18n/drone";
 import Link from "next/link";
 import { FunnelBeacon } from "@/components/FunnelBeacon";
 import { packageQuery, parsePackagePreset } from "@/lib/droneRental/packagePreset";
-import { DAILY_BATTERIES, DRONE_MODEL_PROFILES, controllerLabel, depositMyrFor, formatMyr, isDailyMinutes, rentalFeeMyr } from "@/lib/droneRental/pricingRules";
+import { DAILY_BATTERIES, DRONE_MODEL_PROFILES, controllerLabel, formatMyr, isDailyMinutes, rentalFeeMyr } from "@/lib/droneRental/pricingRules";
 
 // Shop list + "first available now/at HH:MM" both depend on live DB state
 // (which shops are active, which drones are free right now) — this must
@@ -48,7 +48,6 @@ export default async function RentLandingPage({ searchParams }: { searchParams: 
           <div>
             <p className="text-xs uppercase tracking-wide text-zinc-400">{t.yourPackage}</p>
             <p className="mt-0.5 font-medium">{summary}</p>
-            <p className="mt-0.5 text-xs text-zinc-500">{text.common.deposit} {text.common.noDeduct}: {formatMyr(depositMyrFor(preset.model, preset.controller))}</p>
           </div>
           <Link href="/#price" className="shrink-0 text-xs underline underline-offset-2">
             {t.changePackage}

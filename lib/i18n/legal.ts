@@ -26,7 +26,7 @@ export const legalEn = {
   links: { terms: "Terms & Conditions", refunds: "Refund & Cancellation Policy", privacy: "Privacy Policy", contact: "Contact page", faq: "FAQ" },
   terms: {
     title: "Terms & Conditions",
-    description: "The terms for renting a DJI drone from ProCam Rental: booking, payment, deposit, use, late returns and damage.",
+    description: "The terms for renting a DJI drone from ProCam Rental: booking, payment, use, late returns and damage.",
     sections: [
       {
         title: "1. Who we are and what we rent",
@@ -41,7 +41,7 @@ export const legalEn = {
         title: "2. Who can rent",
         blocks: [
           {
-            p: idc("You must be at least 18 years old and able to make a binding agreement. If you choose to verify your identity (so that only 40% of the deposit is held), you complete an identity check: a photo of your MyKad or passport and a live selfie, done on your phone through our verification provider. Bring your photo ID when you collect the drone: the shop staff check it against your booking and can refuse the rental if you cannot show it, if it does not match, or if they have good reason to doubt who you are. In that case the rental fee is refunded in full.", "You must be at least 18 years old and able to make a binding agreement. Bring your MyKad or passport when you collect the drone: the shop staff check it against your booking and can refuse the rental if you cannot show it, if it does not match, or if they have good reason to doubt who you are. In that case the rental fee is refunded in full."),
+            p: idc("You must be at least 18 years old and able to make a binding agreement. If you choose to verify your identity, you complete an identity check: a photo of your MyKad or passport and a live selfie, done on your phone through our verification provider. Bring your photo ID when you collect the drone: the shop staff check it against your booking and can refuse the rental if you cannot show it, if it does not match, or if they have good reason to doubt who you are. In that case the rental fee is refunded in full.", "You must be at least 18 years old and able to make a binding agreement. Bring your MyKad or passport when you collect the drone: the shop staff check it against your booking and can refuse the rental if you cannot show it, if it does not match, or if they have good reason to doubt who you are. In that case the rental fee is refunded in full."),
           },
         ],
       },
@@ -53,23 +53,22 @@ export const legalEn = {
               "All prices are in Malaysian Ringgit (MYR). The price you see on the booking page before you pay is the price you pay: the hourly rate for the drone you choose, plus the controller if you add one, plus the battery option" + daily(" (or, if you rent by the day, the daily price with the batteries and charger included)") + ".",
               "An online booking is only confirmed once your card payment has gone through. Until then no drone is held for you.",
               "If two people pay for the same last drone, the first payment wins. The other person is refunded in full automatically and is asked to choose another time.",
-              "Walk-in rentals at a shop can be paid by card, or the rental fee can be paid in cash at the shop. A card is always needed for the deposit.",
+              "Walk-in rentals at a shop can be paid by card, or the rental fee can be paid in cash at the shop. A card is always needed.",
               "Card payments are processed by Stripe. We never see or store your card number.",
             ],
           },
         ],
       },
       {
-        title: "4. Security deposit",
+        title: "4. Your card",
         blocks: [
           {
-            p: "A refundable deposit is held on your card when your booking is paid: {neo2Dep} for the Neo 2 and {neoDep} for the Neo, plus {rcDep} if you add the RC-N3 controller or {goggDep} if you add the Goggles N3 and Motion 3 controller. The exact deposit is shown before you pay.",
+            p: "A card is bound to your booking when you book. Nothing is taken from it beyond the rental fee unless something is damaged, lost or owed: if the drone, controller or any other equipment is lost or damaged, your bound card will be charged for it.",
           },
           {
             ul: [
-              "The deposit is a hold on your card, not a charge. Nothing is taken from it unless something is damaged, lost or owed.",
-              "The hold is released when the drone and controller come back in good condition. Your bank may take a few days to show it as released. A hold lasts at most about {holdDays} days.",
-              "The deposit is the most we take for damage to or loss of the equipment. If a repair or replacement costs more than the deposit, we cover the difference. The deposit does not cover late fees, extra batteries or anything else you owe, which are charged separately.",
+              "We charge only the cost of the repair or replacement.",
+              "Late fees, extra batteries and anything else you owe are charged separately.",
             ],
           },
         ],
@@ -92,8 +91,8 @@ export const legalEn = {
         blocks: [
           {
             ul: [
-              "If the drone or controller comes back damaged, the shop records what is damaged with photos. Your deposit stays on hold, and we review the damage that evening. We then charge only the cost of the repair, up to the amount held. In the event of damage, the repair cost is deducted from your deposit and the repair invoice is sent to you. The rest of the deposit is released.",
-              "If a drone, controller or goggles set is lost (including flown out of reach, into the sea or a river, or not returned), we keep the deposit held for that item in full.",
+              "If the drone or controller comes back damaged, the shop records what is damaged with photos, and we review the damage that evening. We then charge your bound card only the cost of the repair and send you the repair invoice.",
+              "If a drone, controller or goggles set is lost (including flown out of reach, into the sea or a river, or not returned), we charge your bound card the cost of replacing that item.",
               "Normal wear that comes from careful use is not damage.",
               "If you think a charge is wrong, contact us within 14 days of the return. We will look at the photos with you.",
             ],
@@ -114,7 +113,7 @@ export const legalEn = {
             ],
           },
           {
-            p: "Breaking these rules can cost you your deposit and may be reported to the authorities. We can refuse a rental, or end it, if we think the equipment or other people are at risk.",
+            p: "Breaking these rules can result in a charge to your bound card and may be reported to the authorities. We can refuse a rental, or end it, if we think the equipment or other people are at risk.",
           },
         ],
       },
@@ -130,7 +129,7 @@ export const legalEn = {
         title: "9. Our responsibility",
         blocks: [
           {
-            p: "We provide the equipment as it is and look after it carefully, but we are not liable for indirect or consequential loss, such as lost footage, missed moments or claims by other people, beyond the rental fee and deposit you paid for that booking. You are responsible for any injury, damage to property or claim caused by your flying. Nothing in these terms limits any right or liability that cannot be limited under Malaysian law.",
+            p: "We provide the equipment as it is and look after it carefully, but we are not liable for indirect or consequential loss, such as lost footage, missed moments or claims by other people, beyond the amounts you paid for that booking. You are responsible for any injury, damage to property or claim caused by your flying. Nothing in these terms limits any right or liability that cannot be limited under Malaysian law.",
           },
         ],
       },
@@ -148,7 +147,7 @@ export const legalEn = {
   } as LegalPage,
   refunds: {
     title: "Refund & Cancellation Policy",
-    description: "When ProCam Rental refunds a booking, how cancellations work, and how card deposits are released.",
+    description: "When ProCam Rental refunds a booking and how cancellations work.",
     sections: [
       {
         title: "1. You cancel",
@@ -165,7 +164,7 @@ export const legalEn = {
       {
         title: "2. We cancel, or something goes wrong: full refund",
         blocks: [
-          { p: "You get the full rental fee back, and your deposit hold is released, when:" },
+          { p: "You get the full rental fee back when:" },
           {
             ul: [
               "the last drone for your time was taken by someone who paid just before you. This is refunded automatically and you are asked to choose another time;",
@@ -190,13 +189,12 @@ export const legalEn = {
         ],
       },
       {
-        title: "4. Your deposit",
+        title: "4. Your card",
         blocks: [
           {
             ul: [
-              "The deposit is only ever a hold on your card. If everything comes back in good condition, the whole hold is released. No money was taken, so there is nothing to refund.",
-              "If something is damaged, the repair cost is deducted from your deposit (up to the amount held) and the repair invoice is sent to you; we release the rest. If something is lost we keep the deposit held for that item. See the Terms for how this works.",
-              "Your bank decides how fast a released hold disappears from your statement. This usually takes a few working days. A hold that is not captured is released automatically after about {holdDays} days.",
+              "Nothing is taken from your bound card unless something is damaged, lost or owed. If everything comes back in good condition, you pay only the rental fee.",
+              "If something is damaged, the repair cost is charged to your bound card and the repair invoice is sent to you. If something is lost, the cost of that item is charged. See the Terms for how this works.",
             ],
           },
         ],
@@ -223,7 +221,7 @@ export const legalEn = {
           { p: "Drones cannot fly safely in the rain. If it is raining and you cannot fly, we give you back 50% of the rental fee. Tell the shop staff, or contact us with your booking number." },
           {
             ul: [
-              "Before you collect the drone: the booking is closed, your deposit hold is released and you get 50% of the rental fee back.",
+              "Before you collect the drone: the booking is closed and you get 50% of the rental fee back.",
               "While you have the drone, or after you return it: you get 50% of the rental fee back.",
               "It is given once per booking and covers the rental fee only. Late fees and battery swaps are not part of it.",
             ],
@@ -255,7 +253,7 @@ export const legalEn = {
             ul: [
               "Your name, phone number and email, to make and manage your booking. If you tick \"WhatsApp me about my booking\", we also use your phone number to send WhatsApp messages about that booking (the confirmation, reminders, how to swap a battery and refund notices). You can stop them any time by replying STOP.",
               idc("If you choose the identity check: a photo of your MyKad or passport and a live selfie, taken in the check run by our verification provider, Didit. We receive the result of the check (passed or not) and the reference needed to match it to your booking. We do not keep our own copy of your ID photo or selfie. The shop staff also look at your photo ID when you collect the drone.", "Your photo ID: the shop staff look at your MyKad or passport when you collect the drone, to check it against your booking. We do not take or keep a copy of it."),
-              "Payment information. Your card details go straight to our payment processor, Stripe. We never see or store your card number. We keep a Stripe reference to your payment and saved card so we can release your deposit, and charge late fees, battery swaps or damage you agreed to.",
+              "Payment information. Your card details go straight to our payment processor, Stripe. We never see or store your card number. We keep a Stripe reference to your payment and saved card so we can charge late fees, battery swaps or damage you agreed to.",
               "Photos of the drone and its accessories at hand-over and return, and notes about their condition. They show equipment, not you.",
               "Booking details: what you rented, when, from which shop, what you paid, and any late fee or damage review.",
               "Basic technical data when you use the site, such as the language you chose (kept in a cookie), and which step of the booking you reached, counted with a random code kept in your browser, so the same device is counted once, and not linked to you, so we can see where booking is confusing. If you arrive by scanning the QR code on one of our flyers, we remember which flyer in a cookie for 7 days, so that the business displaying it can be credited if you book. We do not run advertising trackers.",
@@ -268,7 +266,7 @@ export const legalEn = {
         blocks: [
           {
             ul: [
-              "To confirm you are eligible, take your payment and hold your deposit.",
+              "To confirm you are eligible and take your payment.",
               "To hand over and take back the equipment, and to deal with late returns, damage and loss.",
               "To contact you about your booking and to give support.",
               "To keep our records, prevent fraud and meet legal and tax obligations.",
@@ -348,7 +346,7 @@ export const legalMs: LegalText = {
   links: { terms: "Terma & Syarat", refunds: "Dasar Bayaran Balik & Pembatalan", privacy: "Dasar Privasi", contact: "halaman Hubungi Kami", faq: "Soalan Lazim" },
   terms: {
     title: "Terma & Syarat",
-    description: "Terma untuk menyewa dron DJI daripada ProCam Rental: tempahan, bayaran, deposit, penggunaan, pemulangan lewat dan kerosakan.",
+    description: "Terma untuk menyewa dron DJI daripada ProCam Rental: tempahan, bayaran, penggunaan, pemulangan lewat dan kerosakan.",
     sections: [
       {
         title: "1. Siapa kami dan apa yang kami sewakan",
@@ -363,7 +361,7 @@ export const legalMs: LegalText = {
         title: "2. Siapa yang boleh menyewa",
         blocks: [
           {
-            p: idc("Anda mestilah berumur sekurang-kurangnya 18 tahun dan mampu membuat perjanjian yang mengikat. Jika anda memilih mengesahkan identiti anda (supaya hanya 40% deposit ditahan), anda menyelesaikan semakan identiti: gambar MyKad atau pasport anda dan swafoto langsung, dibuat pada telefon anda melalui pembekal pengesahan kami. Bawa kad pengenalan bergambar anda apabila anda mengambil dron: kakitangan kedai menyemaknya dengan tempahan anda dan boleh menolak sewaan jika anda tidak dapat menunjukkannya, jika ia tidak sepadan, atau jika mereka mempunyai sebab yang munasabah untuk meragui siapa anda. Dalam keadaan itu yuran sewa dikembalikan sepenuhnya.", "Anda mestilah berumur sekurang-kurangnya 18 tahun dan mampu membuat perjanjian yang mengikat. Bawa MyKad atau pasport anda apabila anda mengambil dron: kakitangan kedai menyemaknya dengan tempahan anda dan boleh menolak sewaan jika anda tidak dapat menunjukkannya, jika ia tidak sepadan, atau jika mereka mempunyai sebab yang munasabah untuk meragui siapa anda. Dalam keadaan itu yuran sewa dikembalikan sepenuhnya."),
+            p: idc("Anda mestilah berumur sekurang-kurangnya 18 tahun dan mampu membuat perjanjian yang mengikat. Jika anda memilih mengesahkan identiti anda, anda menyelesaikan semakan identiti: gambar MyKad atau pasport anda dan swafoto langsung, dibuat pada telefon anda melalui pembekal pengesahan kami. Bawa kad pengenalan bergambar anda apabila anda mengambil dron: kakitangan kedai menyemaknya dengan tempahan anda dan boleh menolak sewaan jika anda tidak dapat menunjukkannya, jika ia tidak sepadan, atau jika mereka mempunyai sebab yang munasabah untuk meragui siapa anda. Dalam keadaan itu yuran sewa dikembalikan sepenuhnya.", "Anda mestilah berumur sekurang-kurangnya 18 tahun dan mampu membuat perjanjian yang mengikat. Bawa MyKad atau pasport anda apabila anda mengambil dron: kakitangan kedai menyemaknya dengan tempahan anda dan boleh menolak sewaan jika anda tidak dapat menunjukkannya, jika ia tidak sepadan, atau jika mereka mempunyai sebab yang munasabah untuk meragui siapa anda. Dalam keadaan itu yuran sewa dikembalikan sepenuhnya."),
           },
         ],
       },
@@ -375,23 +373,22 @@ export const legalMs: LegalText = {
               "Semua harga adalah dalam Ringgit Malaysia (MYR). Harga yang anda lihat pada halaman tempahan sebelum membayar ialah harga yang anda bayar: kadar sejam untuk dron yang anda pilih, ditambah alat kawalan jika anda menambahnya, ditambah pilihan bateri" + daily(" (atau, jika anda menyewa ikut hari, harga harian termasuk bateri dan pengecas)") + ".",
               "Tempahan dalam talian hanya disahkan selepas bayaran kad anda berjaya. Sebelum itu tiada dron disimpan untuk anda.",
               "Jika dua orang membayar untuk dron terakhir yang sama, bayaran pertama menang. Orang lain dikembalikan wangnya sepenuhnya secara automatik dan diminta memilih masa lain.",
-              "Sewaan walk-in di kedai boleh dibayar dengan kad, atau yuran sewa boleh dibayar secara tunai di kedai. Kad sentiasa diperlukan untuk deposit.",
+              "Sewaan walk-in di kedai boleh dibayar dengan kad, atau yuran sewa boleh dibayar secara tunai di kedai. Kad sentiasa diperlukan.",
               "Bayaran kad diproses oleh Stripe. Kami tidak pernah melihat atau menyimpan nombor kad anda.",
             ],
           },
         ],
       },
       {
-        title: "4. Deposit keselamatan",
+        title: "4. Kad anda",
         blocks: [
           {
-            p: "Deposit yang boleh dikembalikan ditahan pada kad anda apabila tempahan anda dibayar: {neo2Dep} untuk Neo 2 dan {neoDep} untuk Neo, ditambah {rcDep} jika anda menambah alat kawalan RC-N3 atau {goggDep} jika anda menambah Goggles N3 dan alat kawalan Motion 3. Deposit yang tepat ditunjukkan sebelum anda membayar.",
+            p: "Satu kad diikat pada tempahan anda semasa anda menempah. Tiada apa-apa diambil daripadanya selain yuran sewa melainkan sesuatu rosak, hilang atau terhutang: jika dron, alat kawalan atau peralatan lain hilang atau rosak, kad anda yang terikat akan dikenakan caj untuknya.",
           },
           {
             ul: [
-              "Deposit ialah tahanan pada kad anda, bukan caj. Tiada apa-apa diambil daripadanya melainkan sesuatu rosak, hilang atau terhutang.",
-              "Tahanan dilepaskan apabila dron dan alat kawalan dipulangkan dalam keadaan baik. Bank anda mungkin mengambil beberapa hari untuk menunjukkannya sebagai dilepaskan. Satu tahanan bertahan paling lama kira-kira {holdDays} hari.",
-              "Deposit ialah jumlah paling banyak yang kami ambil untuk kerosakan atau kehilangan peralatan. Jika pembaikan atau penggantian menelan belanja lebih daripada deposit, kami menanggung bezanya. Deposit tidak meliputi caj lewat, bateri tambahan atau apa-apa lagi yang anda hutang, yang dicaj secara berasingan.",
+              "Kami hanya mengecaj kos pembaikan atau penggantian.",
+              "Caj lewat, bateri tambahan dan apa-apa lagi yang anda hutang dicaj secara berasingan.",
             ],
           },
         ],
@@ -414,8 +411,8 @@ export const legalMs: LegalText = {
         blocks: [
           {
             ul: [
-              "Jika dron atau alat kawalan dipulangkan dalam keadaan rosak, kedai merekodkan apa yang rosak dengan gambar. Deposit anda kekal ditahan, dan kami menyemak kerosakan itu pada petang tersebut. Kami kemudian hanya mengecaj kos pembaikan, sehingga jumlah yang ditahan. Jika berlaku kerosakan, kos pembaikan ditolak daripada deposit anda dan invois pembaikan dihantar kepada anda. Baki deposit dilepaskan.",
-              "Jika dron, alat kawalan atau set gogal hilang (termasuk diterbangkan di luar jangkauan, ke dalam laut atau sungai, atau tidak dipulangkan), kami menyimpan penuh deposit yang ditahan untuk item itu.",
+              "Jika dron atau alat kawalan dipulangkan dalam keadaan rosak, kedai merekodkan apa yang rosak dengan gambar, dan kami menyemak kerosakan itu pada petang tersebut. Kami kemudian hanya mengecaj kos pembaikan pada kad anda yang terikat dan menghantar invois pembaikan kepada anda.",
+              "Jika dron, alat kawalan atau set gogal hilang (termasuk diterbangkan di luar jangkauan, ke dalam laut atau sungai, atau tidak dipulangkan), kami mengecaj kos penggantian item itu pada kad anda yang terikat.",
               "Kehausan biasa akibat penggunaan yang berhati-hati bukan kerosakan.",
               "Jika anda fikir sesuatu caj itu salah, hubungi kami dalam tempoh 14 hari selepas pemulangan. Kami akan meneliti gambar bersama anda.",
             ],
@@ -436,7 +433,7 @@ export const legalMs: LegalText = {
             ],
           },
           {
-            p: "Melanggar peraturan ini boleh menyebabkan anda kehilangan deposit dan mungkin dilaporkan kepada pihak berkuasa. Kami boleh menolak sewaan, atau menamatkannya, jika kami fikir peralatan atau orang lain berada dalam bahaya.",
+            p: "Melanggar peraturan ini boleh menyebabkan kad anda yang terikat dicaj dan mungkin dilaporkan kepada pihak berkuasa. Kami boleh menolak sewaan, atau menamatkannya, jika kami fikir peralatan atau orang lain berada dalam bahaya.",
           },
         ],
       },
@@ -452,7 +449,7 @@ export const legalMs: LegalText = {
         title: "9. Tanggungjawab kami",
         blocks: [
           {
-            p: "Kami menyediakan peralatan seperti sedia ada dan menjaganya dengan teliti, tetapi kami tidak bertanggungjawab atas kerugian tidak langsung atau berbangkit, seperti rakaman yang hilang, detik yang terlepas atau tuntutan oleh orang lain, melebihi yuran sewa dan deposit yang anda bayar untuk tempahan itu. Anda bertanggungjawab atas sebarang kecederaan, kerosakan harta atau tuntutan yang disebabkan oleh penerbangan anda. Tiada apa-apa dalam terma ini yang menghadkan hak atau liabiliti yang tidak boleh dihadkan di bawah undang-undang Malaysia.",
+            p: "Kami menyediakan peralatan seperti sedia ada dan menjaganya dengan teliti, tetapi kami tidak bertanggungjawab atas kerugian tidak langsung atau berbangkit, seperti rakaman yang hilang, detik yang terlepas atau tuntutan oleh orang lain, melebihi jumlah yang anda bayar untuk tempahan itu. Anda bertanggungjawab atas sebarang kecederaan, kerosakan harta atau tuntutan yang disebabkan oleh penerbangan anda. Tiada apa-apa dalam terma ini yang menghadkan hak atau liabiliti yang tidak boleh dihadkan di bawah undang-undang Malaysia.",
           },
         ],
       },
@@ -470,7 +467,7 @@ export const legalMs: LegalText = {
   },
   refunds: {
     title: "Dasar Bayaran Balik & Pembatalan",
-    description: "Bila ProCam Rental mengembalikan wang tempahan, bagaimana pembatalan berfungsi, dan bagaimana deposit kad dilepaskan.",
+    description: "Bila ProCam Rental mengembalikan wang tempahan dan bagaimana pembatalan berfungsi.",
     sections: [
       {
         title: "1. Anda membatalkan",
@@ -487,7 +484,7 @@ export const legalMs: LegalText = {
       {
         title: "2. Kami membatalkan, atau sesuatu tidak kena: bayaran balik penuh",
         blocks: [
-          { p: "Anda mendapat balik yuran sewa sepenuhnya, dan tahanan deposit anda dilepaskan, apabila:" },
+          { p: "Anda mendapat balik yuran sewa sepenuhnya apabila:" },
           {
             ul: [
               "dron terakhir untuk masa anda diambil oleh seseorang yang membayar sebelum anda. Ini dikembalikan secara automatik dan anda diminta memilih masa lain;",
@@ -512,13 +509,12 @@ export const legalMs: LegalText = {
         ],
       },
       {
-        title: "4. Deposit anda",
+        title: "4. Kad anda",
         blocks: [
           {
             ul: [
-              "Deposit hanyalah tahanan pada kad anda. Jika semuanya dipulangkan dalam keadaan baik, seluruh tahanan dilepaskan. Tiada wang diambil, jadi tiada apa yang perlu dikembalikan.",
-              "Jika sesuatu rosak, kos pembaikan ditolak daripada deposit anda (sehingga jumlah yang ditahan) dan invois pembaikan dihantar kepada anda; kami melepaskan bakinya. Jika sesuatu hilang kami menyimpan deposit yang ditahan untuk item itu. Lihat Terma untuk cara ini berfungsi.",
-              "Bank anda menentukan berapa cepat tahanan yang dilepaskan hilang daripada penyata anda. Ini biasanya mengambil beberapa hari bekerja. Tahanan yang tidak dikutip dilepaskan secara automatik selepas kira-kira {holdDays} hari.",
+              "Tiada apa-apa diambil daripada kad anda yang terikat melainkan sesuatu rosak, hilang atau terhutang. Jika semuanya dipulangkan dalam keadaan baik, anda hanya membayar yuran sewa.",
+              "Jika sesuatu rosak, kos pembaikan dicaj pada kad anda yang terikat dan invois pembaikan dihantar kepada anda. Jika sesuatu hilang, kos item itu dicaj. Lihat Terma untuk cara ini berfungsi.",
             ],
           },
         ],
@@ -545,7 +541,7 @@ export const legalMs: LegalText = {
           { p: "Dron tidak boleh terbang dengan selamat dalam hujan. Jika hujan dan anda tidak dapat terbang, kami memulangkan 50% daripada yuran sewa. Beritahu kakitangan kedai, atau hubungi kami dengan nombor tempahan anda." },
           {
             ul: [
-              "Sebelum anda mengambil dron: tempahan ditutup, pegangan deposit anda dilepaskan dan anda mendapat balik 50% yuran sewa.",
+              "Sebelum anda mengambil dron: tempahan ditutup dan anda mendapat balik 50% yuran sewa.",
               "Semasa anda memegang dron, atau selepas anda memulangkannya: anda mendapat balik 50% yuran sewa.",
               "Ia diberikan sekali bagi setiap tempahan dan hanya meliputi yuran sewa. Caj lewat dan tukar bateri tidak termasuk.",
             ],
@@ -577,7 +573,7 @@ export const legalMs: LegalText = {
             ul: [
               "Nama, nombor telefon dan e-mel anda, untuk membuat dan mengurus tempahan anda. Jika anda menandakan \"WhatsApp saya tentang tempahan saya\", kami juga menggunakan nombor telefon anda untuk menghantar mesej WhatsApp tentang tempahan itu (pengesahan, peringatan, cara menukar bateri dan notis bayaran balik). Anda boleh berhenti pada bila-bila masa dengan membalas STOP.",
               idc("Jika anda memilih semakan identiti: gambar MyKad atau pasport anda dan swafoto langsung, diambil dalam semakan yang dijalankan oleh pembekal pengesahan kami, Didit. Kami menerima keputusan semakan itu (lulus atau tidak) dan rujukan yang diperlukan untuk memadankannya dengan tempahan anda. Kami tidak menyimpan salinan gambar kad pengenalan atau swafoto anda sendiri. Kakitangan kedai juga melihat kad pengenalan bergambar anda apabila anda mengambil dron.", "Kad pengenalan bergambar anda: kakitangan kedai melihat MyKad atau pasport anda apabila anda mengambil dron, untuk menyemaknya dengan tempahan anda. Kami tidak mengambil atau menyimpan salinannya."),
-              "Maklumat pembayaran. Butiran kad anda terus ke pemproses pembayaran kami, Stripe. Kami tidak pernah melihat atau menyimpan nombor kad anda. Kami menyimpan rujukan Stripe kepada pembayaran dan kad tersimpan anda supaya kami boleh melepaskan deposit anda, dan mengecaj caj lewat, pertukaran bateri atau kerosakan yang anda setujui.",
+              "Maklumat pembayaran. Butiran kad anda terus ke pemproses pembayaran kami, Stripe. Kami tidak pernah melihat atau menyimpan nombor kad anda. Kami menyimpan rujukan Stripe kepada pembayaran dan kad tersimpan anda supaya kami boleh mengecaj caj lewat, pertukaran bateri atau kerosakan yang anda setujui.",
               "Gambar dron dan aksesorinya semasa penyerahan dan pemulangan, dan catatan tentang keadaannya. Ia menunjukkan peralatan, bukan anda.",
               "Butiran tempahan: apa yang anda sewa, bila, dari kedai mana, berapa yang anda bayar, dan sebarang caj lewat atau semakan kerosakan.",
               "Data teknikal asas apabila anda menggunakan laman ini, seperti bahasa yang anda pilih (disimpan dalam kuki), dan langkah tempahan yang anda capai, dikira dengan kod rawak yang disimpan dalam pelayar anda, supaya peranti yang sama dikira sekali sahaja, dan tidak dikaitkan dengan anda, supaya kami dapat melihat di mana tempahan mengelirukan. Jika anda tiba dengan mengimbas kod QR pada salah satu risalah kami, kami mengingati risalah yang mana dalam kuki selama 7 hari, supaya perniagaan yang memaparkannya boleh diberi kredit jika anda menempah. Kami tidak menggunakan penjejak iklan.",
@@ -590,7 +586,7 @@ export const legalMs: LegalText = {
         blocks: [
           {
             ul: [
-              "Untuk mengesahkan anda layak, mengambil bayaran anda dan menahan deposit anda.",
+              "Untuk mengesahkan anda layak dan mengambil bayaran anda.",
               "Untuk menyerahkan dan mengambil semula peralatan, dan menangani pemulangan lewat, kerosakan dan kehilangan.",
               "Untuk menghubungi anda tentang tempahan anda dan memberikan sokongan.",
               "Untuk menyimpan rekod kami, mencegah penipuan dan memenuhi kewajipan undang-undang dan cukai.",
@@ -668,7 +664,7 @@ export const legalZh: LegalText = {
   links: { terms: "条款与条件", refunds: "退款与取消政策", privacy: "隐私政策", contact: "联系我们页面", faq: "常见问题" },
   terms: {
     title: "条款与条件",
-    description: "向 ProCam Rental 租用 DJI 无人机的条款：预订、付款、押金、使用、逾期归还和损坏。",
+    description: "向 ProCam Rental 租用 DJI 无人机的条款：预订、付款、使用、逾期归还和损坏。",
     sections: [
       {
         title: "1. 我们是谁，租什么",
@@ -683,7 +679,7 @@ export const legalZh: LegalText = {
         title: "2. 谁可以租用",
         blocks: [
           {
-            p: idc("您必须年满 18 岁，并有能力订立具有约束力的协议。如果您选择验证身份（这样只冻结 40% 的押金），您需要完成身份验证：通过我们的验证服务商，在手机上拍摄您的 MyKad 或护照，并现场自拍。取机时请带上您带照片的证件：店员会对照您的预订核对，如果您无法出示、证件与预订不符，或他们有充分理由怀疑您的身份，可以拒绝出租。这种情况下租金将全额退还。", "您必须年满 18 岁，并有能力订立具有约束力的协议。取机时请带上您的 MyKad 或护照：店员会对照您的预订核对，如果您无法出示、证件与预订不符，或他们有充分理由怀疑您的身份，可以拒绝出租。这种情况下租金将全额退还。"),
+            p: idc("您必须年满 18 岁，并有能力订立具有约束力的协议。如果您选择验证身份，您需要完成身份验证：通过我们的验证服务商，在手机上拍摄您的 MyKad 或护照，并现场自拍。取机时请带上您带照片的证件：店员会对照您的预订核对，如果您无法出示、证件与预订不符，或他们有充分理由怀疑您的身份，可以拒绝出租。这种情况下租金将全额退还。", "您必须年满 18 岁，并有能力订立具有约束力的协议。取机时请带上您的 MyKad 或护照：店员会对照您的预订核对，如果您无法出示、证件与预订不符，或他们有充分理由怀疑您的身份，可以拒绝出租。这种情况下租金将全额退还。"),
           },
         ],
       },
@@ -695,23 +691,22 @@ export const legalZh: LegalText = {
               "所有价格均以马来西亚令吉（MYR）计算。您付款前在预订页面看到的价格就是您要付的价格：所选无人机的每小时租金，加上您添加的遥控器，再加上电池选项" + daily("（若按天租，则为含电池和充电器的每日价格）") + "。",
               "网上预订只有在您的刷卡付款成功后才算确认，在此之前我们不会为您保留无人机。",
               "如果两个人为同一台最后的无人机付款，先付款者得到。另一位会自动全额退款，并请他们选择其他时间。",
-              "在门店现场租用可以刷卡付款，也可以在门店以现金支付租金。押金始终需要用银行卡。",
+              "在门店现场租用可以刷卡付款，也可以在门店以现金支付租金。始终需要提供银行卡。",
               "刷卡付款由 Stripe 处理。我们从不查看或保存您的卡号。",
             ],
           },
         ],
       },
       {
-        title: "4. 押金",
+        title: "4. 您的银行卡",
         blocks: [
           {
-            p: "预订付款时，会在您的银行卡上冻结一笔可退还的押金：Neo 2 为 {neo2Dep}，Neo 为 {neoDep}，如果加租 RC-N3 遥控器再加 {rcDep}，如果加租 Goggles N3 和 Motion 3 控制器再加 {goggDep}。确切的押金金额会在您付款前显示。",
+            p: "预订时会将一张银行卡绑定到您的预订。除租金外，不会从卡上扣取其他金额，除非有损坏、丢失或欠款：如果无人机、遥控器或其他设备丢失或损坏，将从您绑定的银行卡扣款。",
           },
           {
             ul: [
-              "押金是银行卡上的冻结，不是扣款。除非有损坏、丢失或欠款，否则不会从中扣取任何金额。",
-              "无人机和遥控器完好归还后，冻结即解除。您的银行可能要几天才会显示已解除。一次冻结最长约持续 {holdDays} 天。",
-              "押金是我们因设备损坏或丢失所收取的最高金额。如果维修或更换的费用超过押金，差额由我们承担。押金不包括逾期费、额外电池或您欠下的其他款项，这些将另外收取。",
+              "我们只收取维修或更换的费用。",
+              "逾期费、额外电池和您欠下的其他款项另外收取。",
             ],
           },
         ],
@@ -734,8 +729,8 @@ export const legalZh: LegalText = {
         blocks: [
           {
             ul: [
-              "如果无人机或遥控器归还时有损坏，门店会拍照记录损坏情况。您的押金继续冻结，我们会在当天傍晚评估损坏，然后只收取维修费用，最高不超过冻结金额。如发生损坏，维修费用将从您的押金中扣除，维修发票将发送给您。其余押金解除冻结。",
-              "如果无人机、遥控器或眼镜套装丢失（包括飞出控制范围、掉进海里或河里，或未归还），我们会全额扣留该物品对应的押金。",
+              "如果无人机或遥控器归还时有损坏，门店会拍照记录损坏情况，我们会在当天傍晚评估损坏，然后只从您绑定的银行卡收取维修费用，并将维修发票发送给您。",
+              "如果无人机、遥控器或眼镜套装丢失（包括飞出控制范围、掉进海里或河里，或未归还），我们会从您绑定的银行卡收取该物品的更换费用。",
               "小心使用造成的正常磨损不算损坏。",
               "如果您认为某笔费用有误，请在归还后 14 天内联系我们。我们会与您一起查看照片。",
             ],
@@ -756,7 +751,7 @@ export const legalZh: LegalText = {
             ],
           },
           {
-            p: "违反这些规定可能使您失去押金，并可能被举报给有关当局。如果我们认为设备或其他人面临风险，可以拒绝出租或终止租用。",
+            p: "违反这些规定可能导致从您绑定的银行卡扣款，并可能被举报给有关当局。如果我们认为设备或其他人面临风险，可以拒绝出租或终止租用。",
           },
         ],
       },
@@ -772,7 +767,7 @@ export const legalZh: LegalText = {
         title: "9. 我们的责任",
         blocks: [
           {
-            p: "我们按现状提供设备并悉心维护，但对间接或后果性损失（例如丢失的影像、错过的精彩时刻或他人的索赔）不承担责任，赔偿上限为您为该次预订支付的租金和押金。因您的飞行造成的任何人身伤害、财产损失或索赔由您负责。本条款中的任何内容都不限制根据马来西亚法律无法限制的权利或责任。",
+            p: "我们按现状提供设备并悉心维护，但对间接或后果性损失（例如丢失的影像、错过的精彩时刻或他人的索赔）不承担责任，赔偿上限为您为该次预订支付的金额。因您的飞行造成的任何人身伤害、财产损失或索赔由您负责。本条款中的任何内容都不限制根据马来西亚法律无法限制的权利或责任。",
           },
         ],
       },
@@ -788,7 +783,7 @@ export const legalZh: LegalText = {
   },
   refunds: {
     title: "退款与取消政策",
-    description: "ProCam Rental 何时退还预订款项、如何取消，以及银行卡押金如何解除。",
+    description: "ProCam Rental 何时退还预订款项，以及如何取消。",
     sections: [
       {
         title: "1. 您取消预订",
@@ -805,7 +800,7 @@ export const legalZh: LegalText = {
       {
         title: "2. 我们取消，或出了问题：全额退款",
         blocks: [
-          { p: "在以下情况下，您将获得全额租金退款，并解除押金冻结：" },
+          { p: "在以下情况下，您将获得全额租金退款：" },
           {
             ul: [
               "您预订时段的最后一台无人机被刚刚付款的人订走。这会自动退款，并请您选择其他时间；",
@@ -830,13 +825,12 @@ export const legalZh: LegalText = {
         ],
       },
       {
-        title: "4. 您的押金",
+        title: "4. 您的银行卡",
         blocks: [
           {
             ul: [
-              "押金始终只是银行卡上的冻结。如果所有物品完好归还，整笔冻结都会解除。没有扣过钱，所以无需退款。",
-              "如果有损坏，维修费用从您的押金中扣除（最高不超过冻结金额），维修发票会发送给您，其余部分解除冻结。如果有物品丢失，我们会扣留该物品对应的押金。具体规定见条款。",
-              "已解除的冻结多久从您的账单上消失，由您的银行决定，通常需要几个工作日。未扣取的冻结会在约 {holdDays} 天后自动解除。",
+              "除非有损坏、丢失或欠款，否则不会从您绑定的银行卡扣取任何金额。如果所有物品完好归还，您只需支付租金。",
+              "如果有损坏，维修费用将从您绑定的银行卡扣除，维修发票会发送给您。如果有物品丢失，将收取该物品的费用。具体规定见条款。",
             ],
           },
         ],
@@ -863,7 +857,7 @@ export const legalZh: LegalText = {
           { p: "无人机不能在雨中安全飞行。如果下雨导致您无法飞行，我们会退还 50% 的租金。请告诉店员，或联系我们并提供您的预订编号。" },
           {
             ul: [
-              "取机之前：预订会被关闭，押金冻结会被释放，并退还 50% 的租金。",
+              "取机之前：预订会被关闭，并退还 50% 的租金。",
               "无人机在您手上时，或归还之后：退还 50% 的租金。",
               "每个预订只能退一次，只包括租金。逾期费和换电池费用不在其内。",
             ],
@@ -895,7 +889,7 @@ export const legalZh: LegalText = {
             ul: [
               "您的姓名、手机号码和电子邮箱，用于办理和管理您的预订。如果您勾选“通过 WhatsApp 通知我预订的情况”，我们还会用您的手机号码发送关于该预订的 WhatsApp 消息（确认、提醒、更换电池的方法和退款通知）。随时回复 STOP 即可停止。",
               idc("如果您选择身份验证：由我们的验证服务商 Didit 进行的检查中，拍摄的您的 MyKad 或护照照片和现场自拍。我们会收到验证结果（通过与否）以及与您预订对应所需的参考编号。我们自己不保存您的证件照片或自拍。取机时，店员也会查看您带照片的证件。", "您带照片的证件：取机时，店员会查看您的 MyKad 或护照，对照您的预订核对。我们不会拍照或保存副本。"),
-              "付款信息。您的银行卡资料直接交给我们的支付处理方 Stripe，我们从不查看或保存您的卡号。我们保存一个指向您付款和已保存银行卡的 Stripe 参考编号，以便解除您的押金，并收取您同意的逾期费、电池更换费或损坏费用。",
+              "付款信息。您的银行卡资料直接交给我们的支付处理方 Stripe，我们从不查看或保存您的卡号。我们保存一个指向您付款和已保存银行卡的 Stripe 参考编号，以便收取您同意的逾期费、电池更换费或损坏费用。",
               "交付和归还时无人机及配件的照片，以及对其状况的记录。照片拍的是设备，不是您。",
               "预订资料：您租了什么、什么时候、在哪家门店、付了多少钱，以及任何逾期费或损坏评估。",
               "您使用本网站时的基本技术数据，例如您选择的语言（保存在 cookie 中），以及您预订到了哪一步；这是用保存在您浏览器中的随机代码（同一台设备只算一次）、与您本人无关统计的，用来了解预订哪里让人困惑。如果您是扫描我们传单上的二维码进来的，我们会在 cookie 中记住是哪一张传单，保存 7 天，这样如果您预订，展示该传单的商家就能获得相应的奖励。我们不使用广告追踪器。",
@@ -908,7 +902,7 @@ export const legalZh: LegalText = {
         blocks: [
           {
             ul: [
-              "确认您符合条件、收取付款并冻结押金。",
+              "确认您符合条件并收取付款。",
               "交付和收回设备，并处理逾期归还、损坏和丢失。",
               "就您的预订联系您并提供支持。",
               "保存我们的记录、防止欺诈，并履行法律和税务义务。",

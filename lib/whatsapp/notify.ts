@@ -29,7 +29,7 @@ export type NotifyOptions = {
   swapShopId?: string;
   amountMyr?: number;
   paidBy?: "CARD" | "CASH" | "QR";
-  /** DEPOSIT_DECIDED: how much of the deposit was kept. */
+  /** DEPOSIT_DECIDED: how much was charged to the customer's card for the damage or loss. */
   keptMyr?: number;
 };
 
@@ -93,9 +93,9 @@ export async function notifyBooking(bookingId: string, kind: WaKind, options: No
       BOOKING_CANCELLED: [first, booking.human_id, formatMyr(options.refundMyr ?? Number(booking.rental_fee_myr))],
       WALKIN_PAID: [first, formatMyr(Number(booking.rental_fee_myr)), booking.human_id, shopName],
       SWAP_DONE: [first, BATTERIES[locale](options.swapCount ?? 1), swapShopName, formatMyr(options.amountMyr ?? 0), PAID_BY[locale][options.paidBy ?? "CARD"]],
-      RETURN_DONE: [first, formatMyr(deposit), shopName],
+      RETURN_DONE: [first, shopName],
       RETURN_REVIEW: [first, shopName],
-      DEPOSIT_DECIDED: [first, formatMyr(kept), formatMyr(deposit - kept)],
+      DEPOSIT_DECIDED: [first, formatMyr(kept)],
     };
     const template = WA_TEMPLATES[kind];
     // An SMS has no templates and no button: the same words, with the link to the booking on its own line.

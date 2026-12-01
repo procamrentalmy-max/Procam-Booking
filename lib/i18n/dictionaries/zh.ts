@@ -37,7 +37,7 @@ export const zh: Dictionary = {
     },
     compare: {
       title: "DJI Neo 或 DJI Neo 2",
-      sub: "两款无人机，同样的门店。这里的价格是用您自己的手机飞行的价格，遥控器会另外加价（见下表）。押金只是信用卡冻结，不会从您的银行账户扣款。",
+      sub: "两款无人机，同样的门店。这里的价格是用您自己的手机飞行的价格，遥控器会另外加价（见下表）。",
       neo: "DJI Neo",
       neo2: "DJI Neo 2",
       priceGroup: "价格",
@@ -49,7 +49,6 @@ export const zh: Dictionary = {
         swap1: "在门店更换 1 块电池",
         swap2: "在门店更换 2 块电池",
         late: "逾期归还 / 小时",
-        deposit: "押金（信用卡冻结）",
       },
       specs: [
         { label: "重量", neo: "135 g", neo2: "151 g" },
@@ -67,7 +66,7 @@ export const zh: Dictionary = {
     },
     fly: {
       title: "手机、遥控器或飞行眼镜",
-      sub: "预订时选择飞行方式。无论选哪款无人机，价格和押金都在无人机的基础上加上。",
+      sub: "预订时选择飞行方式。无论选哪款无人机，加价都在无人机的价格基础上加上。",
       option: "选项",
       phone: "仅手机",
       rc: "遥控器（RC-N3）",
@@ -75,7 +74,6 @@ export const zh: Dictionary = {
       priceGroup: "价格",
       getGroup: "您得到什么",
       extraHour: "每小时加价",
-      extraDeposit: "押金加价",
       needsPhone: "需要您的手机",
       rows: [
         { label: "控制距离，Neo", phone: "30 米", rc: "800 米", goggles: "800 米" },
@@ -92,8 +90,7 @@ export const zh: Dictionary = {
     kitPoints: [
       "在门店把用过的电池**换成**充满电的电池。",
       "逾期归还按**每小时的租金**计费。",
-      "**押金只是冻结**，不会从您的银行账户扣款，所有物品**完好归还**后即**解除冻结**。",
-      "如发生**损坏**，**维修费用从押金中扣除**，**维修发票会发送**给您。",
+      "如果无人机**遗失或损坏**，将从您**绑定的银行卡扣款**。",
     ],
     terms: "条款",
     refunds: "退款",
